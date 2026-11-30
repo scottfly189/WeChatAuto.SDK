@@ -673,6 +673,148 @@ curl -G http://localhost:5000/api/v1/clients/<wxid>/groups/members \
 
 ---
 
+# 四、微信聊天机器人支持
+
+> 💎 **仅 VIP 版**。该能力依赖 Safe Database Read（`wechat_message` 的 `SortSeq` 游标与增量水位），
+> 社区版未内置 Database Read 实现，接口不可用（连接会直接返回 `error` 事件）。
+
+## 1. 为什么需要推送
+
+做聊天机器人时，「有新消息」这个信号如果用轮询拿，只有两种选择：轮询间隔长 → 回复慢；
+轮询间隔短 → 每秒都在查库。长连接推送把这两件事解耦：连接一直开着，库里有新行立刻下发。
+
+| | 轮询 `/database/messages/new` | SSE 推送 `/stream/messages` |
+|---|---|---|
+| 延迟 | 取决于轮询间隔（通常 1–2 秒） | 库一写入就推（服务端 300ms 一轮扫描） |
+| 请求数 | 每秒 N 次（N = 账号数） | 建连 1 次，之后只有心跳 |
+| 断线 | 天然无状态，下一轮自动补 | 需要按 `cursor` 补拉（见第 5 节） |
+
+## 2. 接口
+
+```
+GET /api/v1/stream/messages?whitelist=auto
+GET /api/v1/stream/messages?peers=wxid_abc,123@chatroom
+Accept: text/event-stream
+X-API-Key: <App.json 的 Http.ApiKey，为空则不校验>
+```
+
+| 项 | 说明 |
+|---|---|
+| 响应类型 | `text/event-stream`（SSE），**长连接**，客户端断开即结束 |
+| 扫描间隔 | 每账号 300ms（走 `SortSeq` 索引，成本很低） |
+| 心跳 | 每 15 秒一个 `ping`；收到即说明连接正常 |
+| 账号范围 | **一条连接覆盖全部在运行的微信号**，事件里用 `client_id` / `wxid` 区分 |
+| 游标 | 每个账号独立的 `SortSeq` 水位（跨账号不可比） |
+
+## 3. 事件
+
+| event | 何时下发 | data 主要字段 |
+|---|---|---|
+| `hello` | 每次连接 / 重连 | `heartbeat_seconds`、`poll_interval_ms`、`policy_refresh_ms`、`whitelist_mode`、`clients[]{client_id, wxid, max_sort_seq, whitelist, peers[]}` |
+| `messages` | 有白名单会话的新行 | `client_id`、`wxid`、`after_sort_seq`、`cursor`、`max_sort_seq`、`count`、`messages[]`（结构与 `/database/messages` 一致） |
+| `policy` | 白名单发生变化 | `client_id`、`wxid`、`added[]`、`removed[]`、`peers[]` |
+| `ping` | 每 15 秒 | `at` |
+| `error` | 连接无法开始（如没有运行中的客户端） | `message` |
+
+字段名沿用全局的 snake_case 约定（与其它接口一致）。
+
+## 4. 白名单
+
+`whitelist` 参数决定"哪些会话的消息会被推出来"：
+
+| 取值 | 行为 |
+|---|---|
+| `auto`（默认） | 业务库存在 `client_sessions` 表 → 按 `Tag='reply'` 过滤；不存在 → 推送全部 |
+| `true` | 强制白名单（表不存在时什么都不推，与"默认拒绝"一致） |
+| `false` | 推送全部 |
+
+也可以用 URL 直接给名单（**不需要建表**）：
+
+```
+GET /api/v1/stream/messages?peers=wxid_abc,123@chatroom
+```
+
+`peers` 里放的是 `chat_username`（好友 wxid 或 `xxx@chatroom`），逗号分隔，对所有账号生效。
+
+| 白名单来源 | 改名单后怎么生效 | 有 `policy` 事件吗 |
+|---|---|---|
+| 业务表 `client_sessions`（`whitelist_source=table`） | 服务端每秒重读 → **秒级生效、不用重连** | ✅ |
+| URL 参数 `peers`（`whitelist_source=peers`） | 连接时固定 → **必须重连** | ❌（无热更来源） |
+
+> `hello` 事件里每个账号都带 `whitelist_source`（`table` / `peers` / 空），
+> 订阅方可以据此判断"改了名单要不要重连"。
+> 重连本身很轻：`hello` 会下发 `max_sort_seq` 基线，按 `cursor` 补拉即可，不会丢消息。
+
+白名单来自业务表（不是 SDK 自带表）：
+
+```sql
+create table client_sessions (
+  Wxid    text,   -- 本机微信号
+  PeerId  text,   -- 好友 wxid / 群 xxx@chatroom
+  Tag     text    -- 'reply' 表示自动回复（这里只认这个值）
+);
+```
+
+表里的 `Tag` 改动后**最多 1 秒生效**，服务端会主动下发 `policy` 事件，**不需要重连**。
+
+## 5. 客户端示例
+
+### Python
+
+```python
+import httpx
+
+with httpx.stream("GET", "http://127.0.0.1:5000/api/v1/stream/messages",
+                  headers={"Accept": "text/event-stream"}, timeout=httpx.Timeout(60)) as r:
+    event, data = None, []
+    for line in r.iter_lines():
+        if line == "":
+            if data:
+                print(event, "".join(data)[:120])
+            event, data = None, []
+        elif line.startswith("event:"):
+            event = line[6:].strip()
+        elif line.startswith("data:"):
+            data.append(line[5:].strip())
+```
+
+### C#
+
+```csharp
+using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+using var stream = await http.GetStreamAsync("http://127.0.0.1:5000/api/v1/stream/messages");
+using var reader = new StreamReader(stream);
+while (await reader.ReadLineAsync() is { } line)
+{
+    if (line.StartsWith("data:")) Console.WriteLine(line[5..]);
+}
+```
+
+## 6. 断线补拉（重要）
+
+推送是**门铃**，不是数据源。网络抖动、服务重启、进程崩溃都可能让事件丢失，正确姿势是：
+
+```
+① 记住每账号最后一次收到的 cursor
+② 重连后解析 hello 里的 max_sort_seq
+③ 若 上次 cursor < max_sort_seq → GET /database/messages/new?afterSortSeq=<上次 cursor> 补拉
+④ 补完再继续消费推送
+```
+
+因为消息的权威来源始终是中间表，**只要中间表里有，就不会真丢**；
+反过来，只依赖推送、不做补拉，就会在断线窗口里漏消息。
+
+## 7. 注意事项
+
+- **鉴权**：与其它接口共用 `X-API-Key`；`App.json` 里为空表示不校验（仅建议内网/单机使用）。
+- **本机限制**：HTTP 服务与微信必须在同一台 Windows 电脑。
+- **一个订阅者**：服务端对每条连接独立扫描，多个订阅者会各自多一份扫描开销；
+  正常只需要一个消费者（例如你的机器人大脑）。
+- **心跳与假死**：读超时建议设 45 秒以上（心跳 15 秒）；长时间收不到 `ping` 就当连接已死并重连。
+- **白名单语义**：`hello` 里 `whitelist=false` 表示该账号推全部消息；`peers` 此时为空。
+
+---
+
 ## 💬 社区
 
 欢迎加入 Telegram，交流微信 Agent / SDK 使用与二次开发。

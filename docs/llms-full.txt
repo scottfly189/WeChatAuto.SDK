@@ -906,7 +906,7 @@ HTTP WebAPI
 
 HTTP 服务与微信必须在同一台 Windows 电脑。体验包或 VIP 服务端会按服务配置启用 Database Read，把数据写入 App.json 里配置的中间库（默认 SQLite）。改库类型或连接后需重启；在界面里改库时，重启可能先迁移旧库数据。
 
-下列为当前公开 swagger（OpenAPI 3.0.4，115 个操作，110 条路径）核对到的接口。社区自行构建且未含 VIP 实现时，标 VIP 的路径不可用。
+下列为当前公开 swagger（OpenAPI 3.0.4，117 个操作，112 条路径）核对到的接口。社区自行构建且未含 VIP 实现时，标 VIP 的路径不可用。
 
 ### Clients（7）
 
@@ -1108,6 +1108,24 @@ availability: vip
 
     POST /api/v1/clients/{clientId}/database/query
     请求体为 SQL 字符串（字段名以 Swagger 为准）。只允许 SELECT（含 WITH ... SELECT），不会自动追加当前微信号条件。
+
+### Stream（1）
+
+适用范围: VIP
+availability: vip
+
+    GET /api/v1/stream/messages?whitelist=auto
+
+Server-Sent Events 长连接，把「中间库出现新消息」实时推给订阅方，避免按秒轮询 /database/messages/new。
+
+事件: hello（连接基线：各账号 max_sort_seq 与白名单）/ messages（新消息，带 client_id、wxid、after_sort_seq、cursor）/ policy（白名单变化，改 Tag 约 1 秒生效、无需重连）/ ping（15 秒心跳）/ error（无法开始，如没有运行中的客户端）。
+
+一条连接覆盖全部运行中的微信号；SortSeq 游标各账号独立，跨账号不可比。
+
+whitelist: auto（默认）= 业务库存在 client_sessions 表就按 Tag='reply' 过滤，否则推全部；true = 强制白名单；false = 推全部。
+peers: 逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接用 URL 给白名单、不需要建表，例 ?peers=wxid_abc,123@chatroom；对所有账号生效。注意它是连接时的固定快照，改名单必须重连；要"改了立刻生效"请用业务表（会下发 policy 事件）。hello 里每账号带 whitelist_source（table / peers / 空）标明来源。
+
+推送只是门铃，不是数据源：断线重连后要用 hello 里的 max_sort_seq 对比本地 cursor，缺口用 GET /database/messages/new?afterSortSeq= 补拉。权威数据始终以中间表为准。
 
 多语言官方客户端位于仓库 HttpSupport/Client 下，由 OpenAPI 生成；生成约定以该目录说明为准。调用前仍须核对适用范围。
 

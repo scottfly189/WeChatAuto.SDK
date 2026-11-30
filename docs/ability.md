@@ -15,9 +15,9 @@
 
 ## 能力概览
 
-- 共 **83** 项能力
+- 共 **84** 项能力
 - 社区版提供 **58** 项
-- VIP 版提供 **83** 项，其中 **25** 项为 VIP 专属
+- VIP 版提供 **84** 项，其中 **26** 项为 VIP 专属
 
 **图例：**
 
@@ -113,6 +113,7 @@
 | Safe Database Read | 查看群列表、群成员，并按群名或类型筛选 |  | ✓ |
 | Safe Database Read | 查看朋友圈动态（按时间、发布人筛选） |  | ✓ |
 | Safe Database Read | 自定义查询自己的数据库 |  | ✓ |
+| 新消息推送 | SSE 长连接推送新消息（`GET /api/v1/stream/messages`） |  | ✓ |
 
 ## 版本选择建议
 
@@ -149,6 +150,25 @@
 - **一对一专属服务**：微信自动化能力由 WeChatAuto.SDK 深度支持，业务系统由你自由扩展。
 
 如需升级成为 VIP，或了解具体权益和支持方案，👉 [请与我联系](https://github.com/scottfly189/scottfly189/blob/main/vip.md)。
+
+---
+
+## 新消息推送（SSE）
+
+做聊天机器人时最关心「有没有新消息」。除了轮询 `GET /api/v1/clients/{clientId}/database/messages/new`，
+VIP 版还提供**长连接推送**：一条 SSE 连接覆盖全部运行中的微信号，库里有新行就立刻下发。
+
+对应能力矩阵里的「新消息推送」一项（已在矩阵中列出，统计已计入：84 / 58 / 26）。
+它包含四个特性：
+
+- 多账号单连接：事件带 `client_id` / `wxid`，各账号游标独立
+- 白名单热更新：`policy` 事件，改 `Tag` 约 1 秒生效、无需重连
+- 心跳保活：15 秒一个 `ping`
+- 断线按 `cursor` 补拉：推送只是门铃，权威数据仍从 `/database/messages/new` 取
+
+> **仅 VIP**：该能力建立在 Safe Database Read 之上（依赖 `wechat_message` 的 `SortSeq` 游标），
+> 社区版未内置 Database Read 实现，因此不可用。
+> 用法、事件格式与客户端示例见 `httpserveruse.md` 的「四、微信聊天机器人支持」。
 
 ---
 
