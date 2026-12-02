@@ -15,7 +15,7 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="license MIT" /></a>
 </p>
 <p><strong><a href="https://scottfly189.github.io/WeChatAuto.SDK/">官网</a> · <a href="https://github.com/scottfly189/WeChatAuto.SDK/releases/download/2.0.7/community_allin.rar">一键试用</a> · <a href="https://scottfly189.github.io/WeChatAuto.SDK/main.html#/README">技术文档</a> · <a href="#-faq">FAQ</a></strong></p>
-<p><a href="./docs/why.md">为什么选择我们?</a></p>
+<p><a href="./docs/why.md">同类产品对比</a></p>
 </div>
 
 
@@ -259,9 +259,11 @@ src/                               # WeChatAuto.SDK 仓库根
 
 如需升级成为 VIP，或了解具体权益和支持方案，👉[请与我联系](https://github.com/scottfly189/scottfly189/blob/main/vip.md)。
 
+参考阅读: <a href="./docs/why.md">同类产品对比</a>
+
 ## 🛡️ 为什么 Database Read 是安全的？
 
-Database Read 是 VIP 能力，本仓库社区开源版不包含这部分代码。它不修改微信程序，也不回写微信原库：先把数据文件热更新到旁路 staging 目录，再用 SQLCipher 只读打开副本，明文只进入我们的中间库。你的应用通过 SDK 查询中间表，不直接访问微信原库。
+我们主打企业级安全(不被封号，可发布)。它不修改微信程序，也不回写微信原库：先把数据文件热更新到旁路 staging 目录，再用 SQLCipher 只读打开副本，明文只进入我们的中间库。你的应用通过 SDK 查询中间表，不直接访问微信原库。
 
 <div align="center">
 <img src="./docs/images/saferead.png" alt="安全访问微信数据底层原理" width="1200" />
