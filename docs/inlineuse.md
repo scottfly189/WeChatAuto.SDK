@@ -841,30 +841,49 @@ if (room != null)
 >
 > `GetAllFriends` 对普通好友能拿到 `WxId`，但群聊、部分企业微信联系人可能拿不到；群聊建议走 VIP 的 `GetAllChatRooms` / `GetChatRoomWithShowName`。拿到后先判断 `WxId` / `UserName` 是否为空，再调用发送。
 
-| 方法 | 说明 |
-|---|---|
-| `SendMessageByWxid(userName, message, atUser, refer)` | 按 username 发文本，支持 @ 和引用 |
-| `SendFileByWxid(userName, files)` | 按 username 发文件 |
-| `SendEmojiByWxid(userName, emoji, atUserList)` | 按 username 发表情 |
-| `SendVoiceMessageByWxid(userName, filePath)` | 按 username 发语音文件（需要虚拟声卡） |
-| `SendVoiceMessageWithTTSByWxid(userName, apiKey, message, options, optimizeWithLlm, customProcess)` | 按 username 用 TTS 发语音 |
+**两种确认模式**：同一组能力各有一套方法，按"要不要回执"二选一。
+
+| 模式 | 方法族 | 返回时机 | `true` 的含义 | 适用场景 |
+|---|---|---|---|---|
+| **带确认**（默认） | `*ByWxid` | 发送后最多等 8 秒 | 目标会话**真的出现了自己这条消息** | 需要判断"到底发没发出去" |
+| **不等确认** | `*ByWxidNoWait` | UIA 动作完成即返回 | 只代表"**已提交**给 UI 自动化" | AI 自动回复等要快的场景 |
+
+实测耗时：带确认版 = UIA 动作 2~3 秒 + hot-sync 落库 4~6 秒 = **7~9 秒/条**；不等确认版只有前 2~3 秒。
+
+**方法对照**（两列参数完全相同，只有后缀不同）：
+
+| 能力 | 带确认 | 不等确认 |
+|---|---|---|
+| 文本（支持 @ / 引用） | `SendMessageByWxid(userName, message, atUser, refer)` | `SendMessageByWxidNoWait(…同上…)` |
+| 文件 | `SendFileByWxid(userName, files)` | `SendFileByWxidNoWait(userName, files)` |
+| 表情 | `SendEmojiByWxid(userName, emoji, atUserList)` | `SendEmojiByWxidNoWait(…同上…)` |
+| 语音文件（需虚拟声卡） | `SendVoiceMessageByWxid(userName, filePath)` | `SendVoiceMessageByWxidNoWait(userName, filePath)` |
+| TTS 语音 | `SendVoiceMessageWithTTSByWxid(userName, apiKey, message, options, optimizeWithLlm, customProcess)` | `SendVoiceMessageWithTTSByWxidNoWait(…同上…)` |
 
 ```csharp
-// 按好友 wxid 发文本
+// 需要回执：等到中间表出现自己那条才返回（慢但可靠）
 bool ok = await client.SendMessageByWxid("wxid_xxx", "你好");
 
-// 按群 id 发文件（群 id 形如 xxx@chatroom）
+// 只要快：UIA 提交后立即返回（AI 自动回复常用）
+bool sent = await client.SendMessageByWxidNoWait("wxid_xxx", "你好");
+
+// 群聊发文件（群 id 形如 xxx@chatroom）
 bool fileOk = await client.SendFileByWxid("1234567890@chatroom", new[] { @"C:\report.pdf" });
 
-// 按 wxid 用 TTS 发语音
+// TTS 语音
 bool voiceOk = await client.SendVoiceMessageWithTTSByWxid(
     "wxid_xxx", "sk-你的千问APIKey", "你好",
     new VoiceOptions { Voice = "longanhuan_v3.1" });
 ```
 
-> **返回值怎么理解**：成功不是看界面有没有弹提示，而是发送前记下当前账号的最大 `SortSeq`，发送后最多等 8 秒、每 3 秒查一次，目标会话出现 `IsSelf` 且 `SortSeq` 更大的消息才算成功。
+> **返回值怎么理解**
 >
-> `userName` 不存在于中间表、或者 `ShowName` 为空时，这些方法直接返回 `false`，不会抛异常。
+> - **带确认**：发送前记下当前账号的最大 `SortSeq`，发送后最多等 8 秒、每 500 毫秒查一次；
+>   目标会话出现 `IsSelf=1` 且 `SortSeq` 更大的行才算 `true`。
+> - **不等确认**：`true` 只代表"已提交给 UI 自动化"，**不代表送达**——
+>   点错同名联系人、或目标不是可聊天会话（例如「文件传输助手」）时也会返回 `true`。
+>   需要可靠回执就换成带确认版本，或发送后自行查 `wechat_message` 里 `IsSelf=1` 的新行。
+> - 两种模式在 `userName` 不在中间表、或 `ShowName` 为空时都直接返回 `false`，**不抛异常**。
 
 ### 7.4 获取消息与聊天历史
 

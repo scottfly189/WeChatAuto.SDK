@@ -551,12 +551,22 @@ availability: vip
     Task<bool> SendVoiceMessageByWxid(string userName, string filePath)
     Task<bool> SendVoiceMessageWithTTSByWxid(string userName, string apiKey, string message, VoiceOptions options, bool optimizeWithLlm = false, Func<string, string> customProcess = null)
 
+    # 不等确认（提交即返回，不校验中间表）
+    Task<bool> SendMessageByWxidNoWait(string userName, string message, OneOf<string, string[], List<string>> atUser = default, ChatRefer refer = null)
+    Task<bool> SendFileByWxidNoWait(string userName, string[] files)
+    Task<bool> SendEmojiByWxidNoWait(string userName, OneOf<int, string> emoji, List<string> atUserList = null)
+    Task<bool> SendVoiceMessageByWxidNoWait(string userName, string filePath)
+    Task<bool> SendVoiceMessageWithTTSByWxidNoWait(string userName, string apiKey, string message, VoiceOptions options, bool optimizeWithLlm = false, Func<string, string> customProcess = null)
+
 说明:
 
 - userName 是联系人稳定标识（如 wxid_xxx 或 xxx@chatroom），只按 UserName 精确匹配，不按 Alias 或显示名解析。
 - 实现上先在中间表找到该联系人，取其显示名，再走原有发送方法。因此需要已启用 Database Read，且中间表中已有该联系人。
-- 中间表没有该联系人、或 ShowName 为空时返回 false。返回值表示是否发到目标会话。
 - 语音 / TTS 的前置条件与社区发送方法相同（虚拟声卡等）。
+- 返回值有两种口径，按用哪一组方法区分：
+  - 带确认（`*ByWxid`）：发送前记下账号最大 SortSeq，发送后最多等 8 秒、每 500 毫秒查一次；目标会话出现 IsSelf 且 SortSeq 更大的行才算 true（实测 7~9 秒）。
+  - 不等确认（`*ByWxidNoWait`）：提交给 UIA 后立即返回，true 只代表「已提交」，**不代表送达**；点错同名联系人、或目标不是可聊天会话（如文件传输助手）也会返回 true。要回执就用带确认版，或自行查 wechat_message 里 IsSelf=1 的新行。
+- userName 不在中间表、或 ShowName 为空时，两组方法都返回 false，不抛异常。
 
 ```csharp
 # 适用范围: VIP

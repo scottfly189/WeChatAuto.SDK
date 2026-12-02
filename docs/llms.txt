@@ -21,6 +21,6 @@ VIP 仓: alexzhao189/wechatautosdk（main，私有，由支持渠道交付）。
 
 社区能力（VIP 同样包含）: 窗口/导航、会话、按显示名发送（文本/文件/表情/语音/TTS）、UIA 历史与引用、好友与缓存、群管理、开放式/弹窗式/轮询式监听、一次性通过好友申请、个人信息。who 是显示名，可空表示当前焦点窗口。
 
-仅 VIP: Database Read 官方查询（联系人/消息/群/朋友圈/Query）、中间表七张、按 UserName 发送、转发、朋友圈写操作、声音复刻、新好友持续自动通过监听、自动读存储位置、热同步配置（VSS 优先，失败 live 直读；首轮仅文字默认关；本地语音转写默认关且默认仅增量）。Query 只支持 SELECT（含 WITH ... SELECT），不自动加 FromWechatWxId。消息游标用 SortSeq。显示名规则 Remark > Alias > NickName > UserName。列表查询默认不含已删除行。GetSnsPosts 的 SDK limit 为必填；HTTP 默认 limit=20。
+仅 VIP: Database Read 官方查询（联系人/消息/群/朋友圈/Query）、中间表七张、按 UserName 发送（`*ByWxid` 带确认；`*ByWxidNoWait` 提交即返回、不保证送达）、转发、朋友圈写操作、声音复刻、新好友持续自动通过监听、自动读存储位置、热同步配置（VSS 优先，失败 live 直读；首轮仅文字默认关；本地语音转写默认关且默认仅增量）。Query 只支持 SELECT（含 WITH ... SELECT），不自动加 FromWechatWxId。消息游标用 SortSeq。显示名规则 Remark > Alias > NickName > UserName。列表查询默认不含已删除行。GetSnsPosts 的 SDK limit 为必填；HTTP 默认 limit=20。
 
 调用任何方法前请打开 llms-full.txt 对应章节核对接参、返回值与适用范围。文末有「仅 VIP 接口」总表。
