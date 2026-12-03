@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"testing"
-	openapiclient "github.com/scottfly189/WeChatAuto.SDK/WeChatAuto4_X/HttpSupport/Client/go"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
 )
 
 func Test_wechatauto_MomentsAPIService(t *testing.T) {
@@ -61,6 +61,19 @@ func Test_wechatauto_MomentsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test MomentsAPIService MomentsRefresh", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var clientId string
+
+		httpRes, err := apiClient.MomentsAPI.MomentsRefresh(context.Background(), clientId).Execute()
+
+		require.Nil(t, err)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test MomentsAPIService MomentsRemove", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -75,4 +88,3 @@ func Test_wechatauto_MomentsAPIService(t *testing.T) {
 	})
 
 }
-

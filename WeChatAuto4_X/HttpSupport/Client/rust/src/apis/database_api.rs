@@ -719,16 +719,20 @@ pub async fn database_get_sns_post(configuration: &configuration::Configuration,
     }
 }
 
-pub async fn database_get_sns_posts(configuration: &configuration::Configuration, client_id: &str, limit: Option<i32>) -> Result<(), Error<DatabaseGetSnsPostsError>> {
+pub async fn database_get_sns_posts(configuration: &configuration::Configuration, client_id: &str, limit: Option<i32>, refresh_sns: Option<bool>) -> Result<(), Error<DatabaseGetSnsPostsError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_client_id = client_id;
     let p_query_limit = limit;
+    let p_query_refresh_sns = refresh_sns;
 
     let uri_str = format!("{}/api/v1/clients/{clientId}/database/sns/posts", configuration.base_path, clientId=crate::apis::urlencode(p_path_client_id));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
     if let Some(ref param_value) = p_query_limit {
         req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_refresh_sns {
+        req_builder = req_builder.query(&[("refreshSNS", &param_value.to_string())]);
     }
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
@@ -756,16 +760,20 @@ pub async fn database_get_sns_posts(configuration: &configuration::Configuration
     }
 }
 
-pub async fn database_get_sns_posts_by_date(configuration: &configuration::Configuration, client_id: &str, date: Option<chrono::DateTime<chrono::FixedOffset>>) -> Result<(), Error<DatabaseGetSnsPostsByDateError>> {
+pub async fn database_get_sns_posts_by_date(configuration: &configuration::Configuration, client_id: &str, date: Option<chrono::DateTime<chrono::FixedOffset>>, refresh_sns: Option<bool>) -> Result<(), Error<DatabaseGetSnsPostsByDateError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_client_id = client_id;
     let p_query_date = date;
+    let p_query_refresh_sns = refresh_sns;
 
     let uri_str = format!("{}/api/v1/clients/{clientId}/database/sns/posts/by-date", configuration.base_path, clientId=crate::apis::urlencode(p_path_client_id));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
     if let Some(ref param_value) = p_query_date {
         req_builder = req_builder.query(&[("date", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_refresh_sns {
+        req_builder = req_builder.query(&[("refreshSNS", &param_value.to_string())]);
     }
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
@@ -793,16 +801,20 @@ pub async fn database_get_sns_posts_by_date(configuration: &configuration::Confi
     }
 }
 
-pub async fn database_get_sns_posts_by_show_name(configuration: &configuration::Configuration, client_id: &str, show_name: Option<&str>) -> Result<(), Error<DatabaseGetSnsPostsByShowNameError>> {
+pub async fn database_get_sns_posts_by_show_name(configuration: &configuration::Configuration, client_id: &str, show_name: Option<&str>, refresh_sns: Option<bool>) -> Result<(), Error<DatabaseGetSnsPostsByShowNameError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_client_id = client_id;
     let p_query_show_name = show_name;
+    let p_query_refresh_sns = refresh_sns;
 
     let uri_str = format!("{}/api/v1/clients/{clientId}/database/sns/posts/by-show-name", configuration.base_path, clientId=crate::apis::urlencode(p_path_client_id));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
     if let Some(ref param_value) = p_query_show_name {
         req_builder = req_builder.query(&[("showName", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_refresh_sns {
+        req_builder = req_builder.query(&[("refreshSNS", &param_value.to_string())]);
     }
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
@@ -830,16 +842,20 @@ pub async fn database_get_sns_posts_by_show_name(configuration: &configuration::
     }
 }
 
-pub async fn database_get_sns_posts_by_user_name(configuration: &configuration::Configuration, client_id: &str, user_name: Option<&str>) -> Result<(), Error<DatabaseGetSnsPostsByUserNameError>> {
+pub async fn database_get_sns_posts_by_user_name(configuration: &configuration::Configuration, client_id: &str, user_name: Option<&str>, refresh_sns: Option<bool>) -> Result<(), Error<DatabaseGetSnsPostsByUserNameError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_client_id = client_id;
     let p_query_user_name = user_name;
+    let p_query_refresh_sns = refresh_sns;
 
     let uri_str = format!("{}/api/v1/clients/{clientId}/database/sns/posts/by-user", configuration.base_path, clientId=crate::apis::urlencode(p_path_client_id));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
     if let Some(ref param_value) = p_query_user_name {
         req_builder = req_builder.query(&[("userName", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_refresh_sns {
+        req_builder = req_builder.query(&[("refreshSNS", &param_value.to_string())]);
     }
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());

@@ -1708,10 +1708,16 @@ type ApiDatabaseGetSnsPostsRequest struct {
 	ApiService *DatabaseAPIService
 	clientId string
 	limit *int32
+	refreshSNS *bool
 }
 
 func (r ApiDatabaseGetSnsPostsRequest) Limit(limit int32) ApiDatabaseGetSnsPostsRequest {
 	r.limit = &limit
+	return r
+}
+
+func (r ApiDatabaseGetSnsPostsRequest) RefreshSNS(refreshSNS bool) ApiDatabaseGetSnsPostsRequest {
+	r.refreshSNS = &refreshSNS
 	return r
 }
 
@@ -1760,6 +1766,13 @@ func (a *DatabaseAPIService) DatabaseGetSnsPostsExecute(r ApiDatabaseGetSnsPosts
 		var defaultValue int32 = 20
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
 		r.limit = &defaultValue
+	}
+	if r.refreshSNS != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", r.refreshSNS, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", defaultValue, "form", "")
+		r.refreshSNS = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1825,10 +1838,16 @@ type ApiDatabaseGetSnsPostsByDateRequest struct {
 	ApiService *DatabaseAPIService
 	clientId string
 	date *time.Time
+	refreshSNS *bool
 }
 
 func (r ApiDatabaseGetSnsPostsByDateRequest) Date(date time.Time) ApiDatabaseGetSnsPostsByDateRequest {
 	r.date = &date
+	return r
+}
+
+func (r ApiDatabaseGetSnsPostsByDateRequest) RefreshSNS(refreshSNS bool) ApiDatabaseGetSnsPostsByDateRequest {
+	r.refreshSNS = &refreshSNS
 	return r
 }
 
@@ -1873,6 +1892,13 @@ func (a *DatabaseAPIService) DatabaseGetSnsPostsByDateExecute(r ApiDatabaseGetSn
 
 	if r.date != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
+	}
+	if r.refreshSNS != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", r.refreshSNS, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", defaultValue, "form", "")
+		r.refreshSNS = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1938,10 +1964,16 @@ type ApiDatabaseGetSnsPostsByShowNameRequest struct {
 	ApiService *DatabaseAPIService
 	clientId string
 	showName *string
+	refreshSNS *bool
 }
 
 func (r ApiDatabaseGetSnsPostsByShowNameRequest) ShowName(showName string) ApiDatabaseGetSnsPostsByShowNameRequest {
 	r.showName = &showName
+	return r
+}
+
+func (r ApiDatabaseGetSnsPostsByShowNameRequest) RefreshSNS(refreshSNS bool) ApiDatabaseGetSnsPostsByShowNameRequest {
+	r.refreshSNS = &refreshSNS
 	return r
 }
 
@@ -1986,6 +2018,13 @@ func (a *DatabaseAPIService) DatabaseGetSnsPostsByShowNameExecute(r ApiDatabaseG
 
 	if r.showName != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "showName", r.showName, "form", "")
+	}
+	if r.refreshSNS != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", r.refreshSNS, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", defaultValue, "form", "")
+		r.refreshSNS = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -2051,10 +2090,16 @@ type ApiDatabaseGetSnsPostsByUserNameRequest struct {
 	ApiService *DatabaseAPIService
 	clientId string
 	userName *string
+	refreshSNS *bool
 }
 
 func (r ApiDatabaseGetSnsPostsByUserNameRequest) UserName(userName string) ApiDatabaseGetSnsPostsByUserNameRequest {
 	r.userName = &userName
+	return r
+}
+
+func (r ApiDatabaseGetSnsPostsByUserNameRequest) RefreshSNS(refreshSNS bool) ApiDatabaseGetSnsPostsByUserNameRequest {
+	r.refreshSNS = &refreshSNS
 	return r
 }
 
@@ -2099,6 +2144,13 @@ func (a *DatabaseAPIService) DatabaseGetSnsPostsByUserNameExecute(r ApiDatabaseG
 
 	if r.userName != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "userName", r.userName, "form", "")
+	}
+	if r.refreshSNS != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", r.refreshSNS, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "refreshSNS", defaultValue, "form", "")
+		r.refreshSNS = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -2627,4 +2679,3 @@ func (a *DatabaseAPIService) DatabaseSearchMessagesExecute(r ApiDatabaseSearchMe
 
 	return localVarHTTPResponse, nil
 }
-

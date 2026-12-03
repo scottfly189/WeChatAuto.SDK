@@ -36,6 +36,13 @@ pub enum MomentsOpenError {
     UnknownValue(serde_json::Value),
 }
 
+/// struct for typed errors of method [`moments_refresh`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum MomentsRefreshError {
+    UnknownValue(serde_json::Value),
+}
+
 /// struct for typed errors of method [`moments_remove`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -141,6 +148,39 @@ pub async fn moments_open(configuration: &configuration::Configuration, client_i
     } else {
         let content = resp.text().await?;
         let entity: Option<MomentsOpenError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn moments_refresh(configuration: &configuration::Configuration, client_id: &str) -> Result<(), Error<MomentsRefreshError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_path_client_id = client_id;
+
+    let uri_str = format!("{}/api/v1/clients/{clientId}/moments/refresh", configuration.base_path, clientId=crate::apis::urlencode(p_path_client_id));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+    if let Some(ref user_agent) = configuration.user_agent {
+        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
+    }
+    if let Some(ref apikey) = configuration.api_key {
+        let key = apikey.key.clone();
+        let value = match apikey.prefix {
+            Some(ref prefix) => format!("{} {}", prefix, key),
+            None => key,
+        };
+        req_builder = req_builder.header("X-API-Key", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+
+    if !status.is_client_error() && !status.is_server_error() {
+        Ok(())
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<MomentsRefreshError> = serde_json::from_str(&content).ok();
         Err(Error::ResponseError(ResponseContent { status, content, entity }))
     }
 }

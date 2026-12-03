@@ -781,6 +781,9 @@ using namespace Tiny;
             , 
             
             int limit
+            , 
+            
+            bool refreshSNS
             
         )
         {
@@ -789,8 +792,9 @@ using namespace Tiny;
 
             // Headers  | 
 
-            // Query    | limit 
+            // Query    | limit refreshSNS 
             addQueryParam("limit",limit);
+            addQueryParam("refreshSNS",refreshSNS);
 
             // Form     | 
 
@@ -831,6 +835,9 @@ using namespace Tiny;
             , 
             
             std::string date
+            , 
+            
+            bool refreshSNS
             
         )
         {
@@ -839,8 +846,9 @@ using namespace Tiny;
 
             // Headers  | 
 
-            // Query    | date 
+            // Query    | date refreshSNS 
             addQueryParam("date",date);
+            addQueryParam("refreshSNS",refreshSNS);
 
             // Form     | 
 
@@ -881,6 +889,9 @@ using namespace Tiny;
             , 
             
             std::string showName
+            , 
+            
+            bool refreshSNS
             
         )
         {
@@ -889,8 +900,9 @@ using namespace Tiny;
 
             // Headers  | 
 
-            // Query    | showName 
+            // Query    | showName refreshSNS 
             addQueryParam("showName",showName);
+            addQueryParam("refreshSNS",refreshSNS);
 
             // Form     | 
 
@@ -931,6 +943,9 @@ using namespace Tiny;
             , 
             
             std::string userName
+            , 
+            
+            bool refreshSNS
             
         )
         {
@@ -939,8 +954,9 @@ using namespace Tiny;
 
             // Headers  | 
 
-            // Query    | userName 
+            // Query    | userName refreshSNS 
             addQueryParam("userName",userName);
+            addQueryParam("refreshSNS",refreshSNS);
 
             // Form     | 
 

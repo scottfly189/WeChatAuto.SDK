@@ -154,6 +154,7 @@ All URIs are relative to http://localhosthttp://localhost
 |*momentsAdd* | *POST* /api/v1/clients/{clientId}/moments/add | 发朋友圈（图文，多图需在同一目录）。.|
 |*momentsClose* | *POST* /api/v1/clients/{clientId}/moments/close | 关闭朋友圈。.|
 |*momentsOpen* | *POST* /api/v1/clients/{clientId}/moments/open | 打开朋友圈（已打开则提到最前）。.|
+|*momentsRefresh* | *POST* /api/v1/clients/{clientId}/moments/refresh | 刷新朋友圈并等待数据落库。.|
 |*momentsRemove* | *POST* /api/v1/clients/{clientId}/moments/remove | 删除自己发的朋友圈（按文字内容）。.|
 
 ### NavigationApi
@@ -161,6 +162,11 @@ All URIs are relative to http://localhosthttp://localhost
 |------------- | ------------- | -------------|
 |*navigationClose* | *POST* /api/v1/clients/{clientId}/navigation/close | 关闭通过导航栏打开的窗口（聊天文件、朋友圈、视频号等）。.|
 |*navigationSwitch* | *POST* /api/v1/clients/{clientId}/navigation/switch | 切换导航栏。.|
+
+### StreamApi
+|Method | HTTP request | Description|
+|------------- | ------------- | -------------|
+|*streamStreamMessages* | *GET* /api/v1/stream/messages | 订阅新消息（SSE 长连接，仅 VIP）：一条连接覆盖全部运行中的微信号。.|
 
 ### WindowApi
 |Method | HTTP request | Description|

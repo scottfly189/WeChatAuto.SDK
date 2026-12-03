@@ -162,6 +162,47 @@ export default class MomentsApi {
     }
 
     /**
+     * Callback function to receive the result of the momentsRefresh operation.
+     * @callback module:api/MomentsApi~momentsRefreshCallback
+     * @param {String} error Error message, if any.
+     * @param data This operation does not return a value.
+     * @param {String} response The complete HTTP response.
+     */
+
+    /**
+     * 刷新朋友圈并等待数据落库。
+     * @param {String} clientId 
+     * @param {module:api/MomentsApi~momentsRefreshCallback} callback The callback function, accepting three arguments: error, data, response
+     */
+    momentsRefresh(clientId, callback) {
+      let postBody = null;
+      // verify the required parameter 'clientId' is set
+      if (clientId === undefined || clientId === null) {
+        throw new Error("Missing the required parameter 'clientId' when calling momentsRefresh");
+      }
+
+      let pathParams = {
+        'clientId': clientId
+      };
+      let queryParams = {
+      };
+      let headerParams = {
+      };
+      let formParams = {
+      };
+
+      let authNames = ['ApiKey'];
+      let contentTypes = [];
+      let accepts = [];
+      let returnType = null;
+      return this.apiClient.callApi(
+        '/api/v1/clients/{clientId}/moments/refresh', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType, null, callback
+      );
+    }
+
+    /**
      * Callback function to receive the result of the momentsRemove operation.
      * @callback module:api/MomentsApi~momentsRemoveCallback
      * @param {String} error Error message, if any.

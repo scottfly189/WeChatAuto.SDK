@@ -64,6 +64,7 @@ docs/SetDoNotDisturbRequest.md
 docs/SetTopMostRequest.md
 docs/Size.md
 docs/SizeF.md
+docs/StreamApi.md
 docs/SubWindowRequest.md
 docs/SwitchNavigationRequest.md
 docs/TapRequest.md
@@ -80,6 +81,7 @@ src/WeChatAuto.Client.Test/Api/GroupsApiTests.cs
 src/WeChatAuto.Client.Test/Api/MessagesApiTests.cs
 src/WeChatAuto.Client.Test/Api/MomentsApiTests.cs
 src/WeChatAuto.Client.Test/Api/NavigationApiTests.cs
+src/WeChatAuto.Client.Test/Api/StreamApiTests.cs
 src/WeChatAuto.Client.Test/Api/WindowApiTests.cs
 src/WeChatAuto.Client.Test/Model/AddFriendsOptionsTests.cs
 src/WeChatAuto.Client.Test/Model/AddFriendsRequestTests.cs
@@ -148,6 +150,7 @@ src/WeChatAuto.Client/Api/GroupsApi.cs
 src/WeChatAuto.Client/Api/MessagesApi.cs
 src/WeChatAuto.Client/Api/MomentsApi.cs
 src/WeChatAuto.Client/Api/NavigationApi.cs
+src/WeChatAuto.Client/Api/StreamApi.cs
 src/WeChatAuto.Client/Api/WindowApi.cs
 src/WeChatAuto.Client/Client/ApiClient.cs
 src/WeChatAuto.Client/Client/ApiException.cs

@@ -831,7 +831,8 @@ ApiKey.apiKey = 'YOUR API KEY';
 let apiInstance = new wechatauto-client.DatabaseApi();
 let clientId = "clientId_example"; // String | 
 let opts = {
-  'limit': 20 // Number | 
+  'limit': 20, // Number | 
+  'refreshSNS': false // Boolean | 
 };
 apiInstance.databaseGetSnsPosts(clientId, opts, (error, data, response) => {
   if (error) {
@@ -849,6 +850,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **clientId** | **String**|  | 
  **limit** | **Number**|  | [optional] [default to 20]
+ **refreshSNS** | **Boolean**|  | [optional] [default to false]
 
 ### Return type
 
@@ -884,7 +886,8 @@ ApiKey.apiKey = 'YOUR API KEY';
 let apiInstance = new wechatauto-client.DatabaseApi();
 let clientId = "clientId_example"; // String | 
 let opts = {
-  'date': new Date("2013-10-20T19:20:30+01:00") // Date | 
+  'date': new Date("2013-10-20T19:20:30+01:00"), // Date | 
+  'refreshSNS': false // Boolean | 
 };
 apiInstance.databaseGetSnsPostsByDate(clientId, opts, (error, data, response) => {
   if (error) {
@@ -902,6 +905,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **clientId** | **String**|  | 
  **date** | **Date**|  | [optional] 
+ **refreshSNS** | **Boolean**|  | [optional] [default to false]
 
 ### Return type
 
@@ -937,7 +941,8 @@ ApiKey.apiKey = 'YOUR API KEY';
 let apiInstance = new wechatauto-client.DatabaseApi();
 let clientId = "clientId_example"; // String | 
 let opts = {
-  'showName': "showName_example" // String | 
+  'showName': "showName_example", // String | 
+  'refreshSNS': false // Boolean | 
 };
 apiInstance.databaseGetSnsPostsByShowName(clientId, opts, (error, data, response) => {
   if (error) {
@@ -955,6 +960,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **clientId** | **String**|  | 
  **showName** | **String**|  | [optional] 
+ **refreshSNS** | **Boolean**|  | [optional] [default to false]
 
 ### Return type
 
@@ -990,7 +996,8 @@ ApiKey.apiKey = 'YOUR API KEY';
 let apiInstance = new wechatauto-client.DatabaseApi();
 let clientId = "clientId_example"; // String | 
 let opts = {
-  'userName': "userName_example" // String | 
+  'userName': "userName_example", // String | 
+  'refreshSNS': false // Boolean | 
 };
 apiInstance.databaseGetSnsPostsByUserName(clientId, opts, (error, data, response) => {
   if (error) {
@@ -1008,6 +1015,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **clientId** | **String**|  | 
  **userName** | **String**|  | [optional] 
+ **refreshSNS** | **Boolean**|  | [optional] [default to false]
 
 ### Return type
 

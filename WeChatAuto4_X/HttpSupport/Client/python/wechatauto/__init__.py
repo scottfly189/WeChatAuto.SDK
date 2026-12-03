@@ -26,6 +26,7 @@ __all__ = [
     "MessagesApi",
     "MomentsApi",
     "NavigationApi",
+    "StreamApi",
     "WindowApi",
     "ApiResponse",
     "ApiClient",
@@ -105,6 +106,7 @@ from wechatauto.api.groups_api import GroupsApi as GroupsApi
 from wechatauto.api.messages_api import MessagesApi as MessagesApi
 from wechatauto.api.moments_api import MomentsApi as MomentsApi
 from wechatauto.api.navigation_api import NavigationApi as NavigationApi
+from wechatauto.api.stream_api import StreamApi as StreamApi
 from wechatauto.api.window_api import WindowApi as WindowApi
 
 # import ApiClient

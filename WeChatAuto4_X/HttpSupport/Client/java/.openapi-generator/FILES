@@ -66,6 +66,7 @@ docs/SetDoNotDisturbRequest.md
 docs/SetTopMostRequest.md
 docs/Size.md
 docs/SizeF.md
+docs/StreamApi.md
 docs/SubWindowRequest.md
 docs/SwitchNavigationRequest.md
 docs/TapRequest.md
@@ -103,6 +104,7 @@ src/main/java/com/wechatauto/client/api/GroupsApi.java
 src/main/java/com/wechatauto/client/api/MessagesApi.java
 src/main/java/com/wechatauto/client/api/MomentsApi.java
 src/main/java/com/wechatauto/client/api/NavigationApi.java
+src/main/java/com/wechatauto/client/api/StreamApi.java
 src/main/java/com/wechatauto/client/api/WindowApi.java
 src/main/java/com/wechatauto/client/auth/ApiKeyAuth.java
 src/main/java/com/wechatauto/client/auth/Authentication.java
@@ -175,6 +177,7 @@ src/test/java/com/wechatauto/client/api/GroupsApiTest.java
 src/test/java/com/wechatauto/client/api/MessagesApiTest.java
 src/test/java/com/wechatauto/client/api/MomentsApiTest.java
 src/test/java/com/wechatauto/client/api/NavigationApiTest.java
+src/test/java/com/wechatauto/client/api/StreamApiTest.java
 src/test/java/com/wechatauto/client/api/WindowApiTest.java
 src/test/java/com/wechatauto/client/model/AddFriendsOptionsTest.java
 src/test/java/com/wechatauto/client/model/AddFriendsRequestTest.java

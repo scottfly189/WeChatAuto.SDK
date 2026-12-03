@@ -1168,7 +1168,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **database_get_sns_posts**
-> database_get_sns_posts(client_id, limit=limit)
+> database_get_sns_posts(client_id, limit=limit, refresh_sns=refresh_sns)
 
 取最近 N 条朋友圈（含媒体、点赞、评论）。
 
@@ -1204,10 +1204,11 @@ with wechatauto.ApiClient(configuration) as api_client:
     api_instance = wechatauto.DatabaseApi(api_client)
     client_id = 'client_id_example' # str | 
     limit = 20 # int |  (optional) (default to 20)
+    refresh_sns = False # bool |  (optional) (default to False)
 
     try:
         # 取最近 N 条朋友圈（含媒体、点赞、评论）。
-        api_instance.database_get_sns_posts(client_id, limit=limit)
+        api_instance.database_get_sns_posts(client_id, limit=limit, refresh_sns=refresh_sns)
     except Exception as e:
         print("Exception when calling DatabaseApi->database_get_sns_posts: %s\n" % e)
 ```
@@ -1221,6 +1222,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **client_id** | **str**|  | 
  **limit** | **int**|  | [optional] [default to 20]
+ **refresh_sns** | **bool**|  | [optional] [default to False]
 
 ### Return type
 
@@ -1244,7 +1246,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **database_get_sns_posts_by_date**
-> database_get_sns_posts_by_date(client_id, var_date=var_date)
+> database_get_sns_posts_by_date(client_id, var_date=var_date, refresh_sns=refresh_sns)
 
 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
 
@@ -1280,10 +1282,11 @@ with wechatauto.ApiClient(configuration) as api_client:
     api_instance = wechatauto.DatabaseApi(api_client)
     client_id = 'client_id_example' # str | 
     var_date = '2013-10-20T19:20:30+01:00' # datetime |  (optional)
+    refresh_sns = False # bool |  (optional) (default to False)
 
     try:
         # 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
-        api_instance.database_get_sns_posts_by_date(client_id, var_date=var_date)
+        api_instance.database_get_sns_posts_by_date(client_id, var_date=var_date, refresh_sns=refresh_sns)
     except Exception as e:
         print("Exception when calling DatabaseApi->database_get_sns_posts_by_date: %s\n" % e)
 ```
@@ -1297,6 +1300,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **client_id** | **str**|  | 
  **var_date** | **datetime**|  | [optional] 
+ **refresh_sns** | **bool**|  | [optional] [default to False]
 
 ### Return type
 
@@ -1320,7 +1324,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **database_get_sns_posts_by_show_name**
-> database_get_sns_posts_by_show_name(client_id, show_name=show_name)
+> database_get_sns_posts_by_show_name(client_id, show_name=show_name, refresh_sns=refresh_sns)
 
 按发布者显示名取朋友圈；重名会一并返回。
 
@@ -1356,10 +1360,11 @@ with wechatauto.ApiClient(configuration) as api_client:
     api_instance = wechatauto.DatabaseApi(api_client)
     client_id = 'client_id_example' # str | 
     show_name = 'show_name_example' # str |  (optional)
+    refresh_sns = False # bool |  (optional) (default to False)
 
     try:
         # 按发布者显示名取朋友圈；重名会一并返回。
-        api_instance.database_get_sns_posts_by_show_name(client_id, show_name=show_name)
+        api_instance.database_get_sns_posts_by_show_name(client_id, show_name=show_name, refresh_sns=refresh_sns)
     except Exception as e:
         print("Exception when calling DatabaseApi->database_get_sns_posts_by_show_name: %s\n" % e)
 ```
@@ -1373,6 +1378,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **client_id** | **str**|  | 
  **show_name** | **str**|  | [optional] 
+ **refresh_sns** | **bool**|  | [optional] [default to False]
 
 ### Return type
 
@@ -1396,7 +1402,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **database_get_sns_posts_by_user_name**
-> database_get_sns_posts_by_user_name(client_id, user_name=user_name)
+> database_get_sns_posts_by_user_name(client_id, user_name=user_name, refresh_sns=refresh_sns)
 
 取某个发布者（真实 UserName / wxid）的朋友圈。
 
@@ -1432,10 +1438,11 @@ with wechatauto.ApiClient(configuration) as api_client:
     api_instance = wechatauto.DatabaseApi(api_client)
     client_id = 'client_id_example' # str | 
     user_name = 'user_name_example' # str |  (optional)
+    refresh_sns = False # bool |  (optional) (default to False)
 
     try:
         # 取某个发布者（真实 UserName / wxid）的朋友圈。
-        api_instance.database_get_sns_posts_by_user_name(client_id, user_name=user_name)
+        api_instance.database_get_sns_posts_by_user_name(client_id, user_name=user_name, refresh_sns=refresh_sns)
     except Exception as e:
         print("Exception when calling DatabaseApi->database_get_sns_posts_by_user_name: %s\n" % e)
 ```
@@ -1449,6 +1456,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **client_id** | **str**|  | 
  **user_name** | **str**|  | [optional] 
+ **refresh_sns** | **bool**|  | [optional] [default to False]
 
 ### Return type
 

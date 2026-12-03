@@ -1049,7 +1049,7 @@ null (empty response body)
 
 <a id="databaseGetSnsPosts"></a>
 # **databaseGetSnsPosts**
-> databaseGetSnsPosts(clientId, limit)
+> databaseGetSnsPosts(clientId, limit, refreshSNS)
 
 取最近 N 条朋友圈（含媒体、点赞、评论）。
 
@@ -1077,8 +1077,9 @@ public class Example {
     DatabaseApi apiInstance = new DatabaseApi(defaultClient);
     String clientId = "clientId_example"; // String | 
     Integer limit = 20; // Integer | 
+    Boolean refreshSNS = false; // Boolean | 
     try {
-      apiInstance.databaseGetSnsPosts(clientId, limit);
+      apiInstance.databaseGetSnsPosts(clientId, limit, refreshSNS);
     } catch (ApiException e) {
       System.err.println("Exception when calling DatabaseApi#databaseGetSnsPosts");
       System.err.println("Status code: " + e.getCode());
@@ -1096,6 +1097,7 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **clientId** | **String**|  | |
 | **limit** | **Integer**|  | [optional] [default to 20] |
+| **refreshSNS** | **Boolean**|  | [optional] [default to false] |
 
 ### Return type
 
@@ -1117,7 +1119,7 @@ null (empty response body)
 
 <a id="databaseGetSnsPostsByDate"></a>
 # **databaseGetSnsPostsByDate**
-> databaseGetSnsPostsByDate(clientId, date)
+> databaseGetSnsPostsByDate(clientId, date, refreshSNS)
 
 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
 
@@ -1145,8 +1147,9 @@ public class Example {
     DatabaseApi apiInstance = new DatabaseApi(defaultClient);
     String clientId = "clientId_example"; // String | 
     OffsetDateTime date = OffsetDateTime.now(); // OffsetDateTime | 
+    Boolean refreshSNS = false; // Boolean | 
     try {
-      apiInstance.databaseGetSnsPostsByDate(clientId, date);
+      apiInstance.databaseGetSnsPostsByDate(clientId, date, refreshSNS);
     } catch (ApiException e) {
       System.err.println("Exception when calling DatabaseApi#databaseGetSnsPostsByDate");
       System.err.println("Status code: " + e.getCode());
@@ -1164,6 +1167,7 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **clientId** | **String**|  | |
 | **date** | **OffsetDateTime**|  | [optional] |
+| **refreshSNS** | **Boolean**|  | [optional] [default to false] |
 
 ### Return type
 
@@ -1185,7 +1189,7 @@ null (empty response body)
 
 <a id="databaseGetSnsPostsByShowName"></a>
 # **databaseGetSnsPostsByShowName**
-> databaseGetSnsPostsByShowName(clientId, showName)
+> databaseGetSnsPostsByShowName(clientId, showName, refreshSNS)
 
 按发布者显示名取朋友圈；重名会一并返回。
 
@@ -1213,8 +1217,9 @@ public class Example {
     DatabaseApi apiInstance = new DatabaseApi(defaultClient);
     String clientId = "clientId_example"; // String | 
     String showName = "showName_example"; // String | 
+    Boolean refreshSNS = false; // Boolean | 
     try {
-      apiInstance.databaseGetSnsPostsByShowName(clientId, showName);
+      apiInstance.databaseGetSnsPostsByShowName(clientId, showName, refreshSNS);
     } catch (ApiException e) {
       System.err.println("Exception when calling DatabaseApi#databaseGetSnsPostsByShowName");
       System.err.println("Status code: " + e.getCode());
@@ -1232,6 +1237,7 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **clientId** | **String**|  | |
 | **showName** | **String**|  | [optional] |
+| **refreshSNS** | **Boolean**|  | [optional] [default to false] |
 
 ### Return type
 
@@ -1253,7 +1259,7 @@ null (empty response body)
 
 <a id="databaseGetSnsPostsByUserName"></a>
 # **databaseGetSnsPostsByUserName**
-> databaseGetSnsPostsByUserName(clientId, userName)
+> databaseGetSnsPostsByUserName(clientId, userName, refreshSNS)
 
 取某个发布者（真实 UserName / wxid）的朋友圈。
 
@@ -1281,8 +1287,9 @@ public class Example {
     DatabaseApi apiInstance = new DatabaseApi(defaultClient);
     String clientId = "clientId_example"; // String | 
     String userName = "userName_example"; // String | 
+    Boolean refreshSNS = false; // Boolean | 
     try {
-      apiInstance.databaseGetSnsPostsByUserName(clientId, userName);
+      apiInstance.databaseGetSnsPostsByUserName(clientId, userName, refreshSNS);
     } catch (ApiException e) {
       System.err.println("Exception when calling DatabaseApi#databaseGetSnsPostsByUserName");
       System.err.println("Status code: " + e.getCode());
@@ -1300,6 +1307,7 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **clientId** | **String**|  | |
 | **userName** | **String**|  | [optional] |
+| **refreshSNS** | **Boolean**|  | [optional] [default to false] |
 
 ### Return type
 

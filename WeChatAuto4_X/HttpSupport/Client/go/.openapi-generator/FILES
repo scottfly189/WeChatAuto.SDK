@@ -11,6 +11,7 @@ api_groups.go
 api_messages.go
 api_moments.go
 api_navigation.go
+api_stream.go
 api_window.go
 client.go
 configuration.go
@@ -74,6 +75,7 @@ docs/SetDoNotDisturbRequest.md
 docs/SetTopMostRequest.md
 docs/Size.md
 docs/SizeF.md
+docs/StreamAPI.md
 docs/SubWindowRequest.md
 docs/SwitchNavigationRequest.md
 docs/TapRequest.md
@@ -151,5 +153,6 @@ test/api_groups_test.go
 test/api_messages_test.go
 test/api_moments_test.go
 test/api_navigation_test.go
+test/api_stream_test.go
 test/api_window_test.go
 utils.go

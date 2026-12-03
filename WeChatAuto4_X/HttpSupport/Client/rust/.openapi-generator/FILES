@@ -63,6 +63,7 @@ docs/SetDoNotDisturbRequest.md
 docs/SetTopMostRequest.md
 docs/Size.md
 docs/SizeF.md
+docs/StreamApi.md
 docs/SubWindowRequest.md
 docs/SwitchNavigationRequest.md
 docs/TapRequest.md
@@ -81,6 +82,7 @@ src/apis/messages_api.rs
 src/apis/mod.rs
 src/apis/moments_api.rs
 src/apis/navigation_api.rs
+src/apis/stream_api.rs
 src/apis/window_api.rs
 src/lib.rs
 src/models/add_friends_options.rs

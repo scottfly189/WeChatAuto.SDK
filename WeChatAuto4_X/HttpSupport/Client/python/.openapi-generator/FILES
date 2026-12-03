@@ -64,6 +64,7 @@ docs/SetDoNotDisturbRequest.md
 docs/SetTopMostRequest.md
 docs/Size.md
 docs/SizeF.md
+docs/StreamApi.md
 docs/SubWindowRequest.md
 docs/SwitchNavigationRequest.md
 docs/TapRequest.md
@@ -138,6 +139,7 @@ test/test_set_do_not_disturb_request.py
 test/test_set_top_most_request.py
 test/test_size.py
 test/test_size_f.py
+test/test_stream_api.py
 test/test_sub_window_request.py
 test/test_switch_navigation_request.py
 test/test_tap_request.py
@@ -156,6 +158,7 @@ wechatauto/api/groups_api.py
 wechatauto/api/messages_api.py
 wechatauto/api/moments_api.py
 wechatauto/api/navigation_api.py
+wechatauto/api/stream_api.py
 wechatauto/api/window_api.py
 wechatauto/api_client.py
 wechatauto/api_response.py

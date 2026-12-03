@@ -222,9 +222,11 @@ Class | Method | HTTP request | Description
 *MomentsApi* | [**momentsAdd**](docs/MomentsApi.md#momentsAdd) | **POST** /api/v1/clients/{clientId}/moments/add | 发朋友圈（图文，多图需在同一目录）。
 *MomentsApi* | [**momentsClose**](docs/MomentsApi.md#momentsClose) | **POST** /api/v1/clients/{clientId}/moments/close | 关闭朋友圈。
 *MomentsApi* | [**momentsOpen**](docs/MomentsApi.md#momentsOpen) | **POST** /api/v1/clients/{clientId}/moments/open | 打开朋友圈（已打开则提到最前）。
+*MomentsApi* | [**momentsRefresh**](docs/MomentsApi.md#momentsRefresh) | **POST** /api/v1/clients/{clientId}/moments/refresh | 刷新朋友圈并等待数据落库。
 *MomentsApi* | [**momentsRemove**](docs/MomentsApi.md#momentsRemove) | **POST** /api/v1/clients/{clientId}/moments/remove | 删除自己发的朋友圈（按文字内容）。
 *NavigationApi* | [**navigationClose**](docs/NavigationApi.md#navigationClose) | **POST** /api/v1/clients/{clientId}/navigation/close | 关闭通过导航栏打开的窗口（聊天文件、朋友圈、视频号等）。
 *NavigationApi* | [**navigationSwitch**](docs/NavigationApi.md#navigationSwitch) | **POST** /api/v1/clients/{clientId}/navigation/switch | 切换导航栏。
+*StreamApi* | [**streamStreamMessages**](docs/StreamApi.md#streamStreamMessages) | **GET** /api/v1/stream/messages | 订阅新消息（SSE 长连接，仅 VIP）：一条连接覆盖全部运行中的微信号。
 *WindowApi* | [**windowClose**](docs/WindowApi.md#windowClose) | **POST** /api/v1/clients/{clientId}/window/close | 关闭本微信窗口。
 *WindowApi* | [**windowCloseSearchWindow**](docs/WindowApi.md#windowCloseSearchWindow) | **POST** /api/v1/clients/{clientId}/window/close-search-window | 关闭查询窗口（已打开则关闭）。
 *WindowApi* | [**windowCloseSubWindow**](docs/WindowApi.md#windowCloseSubWindow) | **POST** /api/v1/clients/{clientId}/window/close-sub-window | 关闭指定对象的子窗口（已存在则关闭）。

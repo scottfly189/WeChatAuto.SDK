@@ -65,6 +65,8 @@ type APIClient struct {
 
 	NavigationAPI *NavigationAPIService
 
+	StreamAPI *StreamAPIService
+
 	WindowAPI *WindowAPIService
 }
 
@@ -92,6 +94,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.MessagesAPI = (*MessagesAPIService)(&c.common)
 	c.MomentsAPI = (*MomentsAPIService)(&c.common)
 	c.NavigationAPI = (*NavigationAPIService)(&c.common)
+	c.StreamAPI = (*StreamAPIService)(&c.common)
 	c.WindowAPI = (*WindowAPIService)(&c.common)
 
 	return c
@@ -723,4 +726,3 @@ func formatErrorMessage(status string, v interface{}) string {
 
 	return strings.TrimSpace(fmt.Sprintf("%s %s", status, str))
 }
-

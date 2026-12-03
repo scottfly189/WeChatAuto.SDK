@@ -70,6 +70,18 @@ public class MomentsApiTest {
     }
 
     /**
+     * 刷新朋友圈并等待数据落库。
+     *
+     * @throws ApiException if the Api call fails
+     */
+    @Test
+    public void momentsRefreshTest() throws ApiException {
+        String clientId = null;
+        api.momentsRefresh(clientId);
+        // TODO: test validations
+    }
+
+    /**
      * 删除自己发的朋友圈（按文字内容）。
      *
      * @throws ApiException if the Api call fails

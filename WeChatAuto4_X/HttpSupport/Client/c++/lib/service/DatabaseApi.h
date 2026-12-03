@@ -295,6 +295,7 @@ public:
     * 
     * \param clientId  *Required*
     * \param limit 
+    * \param refreshSNS 
     */
     Response<
             String
@@ -305,6 +306,9 @@ public:
             , 
             
             int limit
+            , 
+            
+            bool refreshSNS
             
     );
     /**
@@ -313,6 +317,7 @@ public:
     * 
     * \param clientId  *Required*
     * \param date 
+    * \param refreshSNS 
     */
     Response<
             String
@@ -323,6 +328,9 @@ public:
             , 
             
             std::string date
+            , 
+            
+            bool refreshSNS
             
     );
     /**
@@ -331,6 +339,7 @@ public:
     * 
     * \param clientId  *Required*
     * \param showName 
+    * \param refreshSNS 
     */
     Response<
             String
@@ -341,6 +350,9 @@ public:
             , 
             
             std::string showName
+            , 
+            
+            bool refreshSNS
             
     );
     /**
@@ -349,6 +361,7 @@ public:
     * 
     * \param clientId  *Required*
     * \param userName 
+    * \param refreshSNS 
     */
     Response<
             String
@@ -359,6 +372,9 @@ public:
             , 
             
             std::string userName
+            , 
+            
+            bool refreshSNS
             
     );
     /**

@@ -241,7 +241,8 @@ namespace WeChatAuto.Client.Test.Api
             // TODO uncomment below to test the method and replace null with proper value
             //string clientId = null;
             //int? limit = null;
-            //instance.DatabaseGetSnsPosts(clientId, limit);
+            //bool? refreshSNS = null;
+            //instance.DatabaseGetSnsPosts(clientId, limit, refreshSNS);
         }
 
         /// <summary>
@@ -253,7 +254,8 @@ namespace WeChatAuto.Client.Test.Api
             // TODO uncomment below to test the method and replace null with proper value
             //string clientId = null;
             //DateTime? date = null;
-            //instance.DatabaseGetSnsPostsByDate(clientId, date);
+            //bool? refreshSNS = null;
+            //instance.DatabaseGetSnsPostsByDate(clientId, date, refreshSNS);
         }
 
         /// <summary>
@@ -265,7 +267,8 @@ namespace WeChatAuto.Client.Test.Api
             // TODO uncomment below to test the method and replace null with proper value
             //string clientId = null;
             //string? showName = null;
-            //instance.DatabaseGetSnsPostsByShowName(clientId, showName);
+            //bool? refreshSNS = null;
+            //instance.DatabaseGetSnsPostsByShowName(clientId, showName, refreshSNS);
         }
 
         /// <summary>
@@ -277,7 +280,8 @@ namespace WeChatAuto.Client.Test.Api
             // TODO uncomment below to test the method and replace null with proper value
             //string clientId = null;
             //string? userName = null;
-            //instance.DatabaseGetSnsPostsByUserName(clientId, userName);
+            //bool? refreshSNS = null;
+            //instance.DatabaseGetSnsPostsByUserName(clientId, userName, refreshSNS);
         }
 
         /// <summary>

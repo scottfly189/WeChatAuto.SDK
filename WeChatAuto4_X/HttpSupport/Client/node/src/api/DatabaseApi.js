@@ -720,6 +720,7 @@ export default class DatabaseApi {
      * @param {String} clientId 
      * @param {Object} opts Optional parameters
      * @param {Number} [limit = 20)] 
+     * @param {Boolean} [refreshSNS = false)] 
      * @param {module:api/DatabaseApi~databaseGetSnsPostsCallback} callback The callback function, accepting three arguments: error, data, response
      */
     databaseGetSnsPosts(clientId, opts, callback) {
@@ -734,7 +735,8 @@ export default class DatabaseApi {
         'clientId': clientId
       };
       let queryParams = {
-        'limit': opts['limit']
+        'limit': opts['limit'],
+        'refreshSNS': opts['refreshSNS']
       };
       let headerParams = {
       };
@@ -765,6 +767,7 @@ export default class DatabaseApi {
      * @param {String} clientId 
      * @param {Object} opts Optional parameters
      * @param {Date} [date] 
+     * @param {Boolean} [refreshSNS = false)] 
      * @param {module:api/DatabaseApi~databaseGetSnsPostsByDateCallback} callback The callback function, accepting three arguments: error, data, response
      */
     databaseGetSnsPostsByDate(clientId, opts, callback) {
@@ -779,7 +782,8 @@ export default class DatabaseApi {
         'clientId': clientId
       };
       let queryParams = {
-        'date': opts['date']
+        'date': opts['date'],
+        'refreshSNS': opts['refreshSNS']
       };
       let headerParams = {
       };
@@ -810,6 +814,7 @@ export default class DatabaseApi {
      * @param {String} clientId 
      * @param {Object} opts Optional parameters
      * @param {String} [showName] 
+     * @param {Boolean} [refreshSNS = false)] 
      * @param {module:api/DatabaseApi~databaseGetSnsPostsByShowNameCallback} callback The callback function, accepting three arguments: error, data, response
      */
     databaseGetSnsPostsByShowName(clientId, opts, callback) {
@@ -824,7 +829,8 @@ export default class DatabaseApi {
         'clientId': clientId
       };
       let queryParams = {
-        'showName': opts['showName']
+        'showName': opts['showName'],
+        'refreshSNS': opts['refreshSNS']
       };
       let headerParams = {
       };
@@ -855,6 +861,7 @@ export default class DatabaseApi {
      * @param {String} clientId 
      * @param {Object} opts Optional parameters
      * @param {String} [userName] 
+     * @param {Boolean} [refreshSNS = false)] 
      * @param {module:api/DatabaseApi~databaseGetSnsPostsByUserNameCallback} callback The callback function, accepting three arguments: error, data, response
      */
     databaseGetSnsPostsByUserName(clientId, opts, callback) {
@@ -869,7 +876,8 @@ export default class DatabaseApi {
         'clientId': clientId
       };
       let queryParams = {
-        'userName': opts['userName']
+        'userName': opts['userName'],
+        'refreshSNS': opts['refreshSNS']
       };
       let headerParams = {
       };

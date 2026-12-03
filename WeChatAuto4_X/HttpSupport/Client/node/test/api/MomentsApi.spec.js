@@ -78,6 +78,16 @@
         done();
       });
     });
+    describe('momentsRefresh', function() {
+      it('should call momentsRefresh successfully', function(done) {
+        //uncomment below and update the code to test momentsRefresh
+        //instance.momentsRefresh(function(error) {
+        //  if (error) throw error;
+        //expect().to.be();
+        //});
+        done();
+      });
+    });
     describe('momentsRemove', function() {
       it('should call momentsRemove successfully', function(done) {
         //uncomment below and update the code to test momentsRemove

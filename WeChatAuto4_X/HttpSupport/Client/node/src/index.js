@@ -79,6 +79,7 @@ import GroupsApi from './api/GroupsApi';
 import MessagesApi from './api/MessagesApi';
 import MomentsApi from './api/MomentsApi';
 import NavigationApi from './api/NavigationApi';
+import StreamApi from './api/StreamApi';
 import WindowApi from './api/WindowApi';
 
 
@@ -515,6 +516,12 @@ export {
     * @property {module:api/NavigationApi}
     */
     NavigationApi,
+
+    /**
+    * The StreamApi service constructor.
+    * @property {module:api/StreamApi}
+    */
+    StreamApi,
 
     /**
     * The WindowApi service constructor.

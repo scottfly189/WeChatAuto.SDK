@@ -88,6 +88,17 @@ namespace WeChatAuto.Client.Test.Api
         }
 
         /// <summary>
+        /// Test MomentsRefresh
+        /// </summary>
+        [Fact]
+        public void MomentsRefreshTest()
+        {
+            // TODO uncomment below to test the method and replace null with proper value
+            //string clientId = null;
+            //instance.MomentsRefresh(clientId);
+        }
+
+        /// <summary>
         /// Test MomentsRemove
         /// </summary>
         [Fact]

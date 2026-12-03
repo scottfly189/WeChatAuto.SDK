@@ -1468,7 +1468,7 @@ void (empty response body)
 
 <a id="databasegetsnsposts"></a>
 # **DatabaseGetSnsPosts**
-> void DatabaseGetSnsPosts (string clientId, int? limit = null)
+> void DatabaseGetSnsPosts (string clientId, int? limit = null, bool? refreshSNS = null)
 
 取最近 N 条朋友圈（含媒体、点赞、评论）。
 
@@ -1500,11 +1500,12 @@ namespace Example
             var apiInstance = new DatabaseApi(httpClient, config, httpClientHandler);
             var clientId = "clientId_example";  // string | 
             var limit = 20;  // int? |  (optional)  (default to 20)
+            var refreshSNS = false;  // bool? |  (optional)  (default to false)
 
             try
             {
                 // 取最近 N 条朋友圈（含媒体、点赞、评论）。
-                apiInstance.DatabaseGetSnsPosts(clientId, limit);
+                apiInstance.DatabaseGetSnsPosts(clientId, limit, refreshSNS);
             }
             catch (ApiException  e)
             {
@@ -1524,7 +1525,7 @@ This returns an ApiResponse object which contains the response data, status code
 try
 {
     // 取最近 N 条朋友圈（含媒体、点赞、评论）。
-    apiInstance.DatabaseGetSnsPostsWithHttpInfo(clientId, limit);
+    apiInstance.DatabaseGetSnsPostsWithHttpInfo(clientId, limit, refreshSNS);
 }
 catch (ApiException e)
 {
@@ -1540,6 +1541,7 @@ catch (ApiException e)
 |------|------|-------------|-------|
 | **clientId** | **string** |  |  |
 | **limit** | **int?** |  | [optional] [default to 20] |
+| **refreshSNS** | **bool?** |  | [optional] [default to false] |
 
 ### Return type
 
@@ -1564,7 +1566,7 @@ void (empty response body)
 
 <a id="databasegetsnspostsbydate"></a>
 # **DatabaseGetSnsPostsByDate**
-> void DatabaseGetSnsPostsByDate (string clientId, DateTime? date = null)
+> void DatabaseGetSnsPostsByDate (string clientId, DateTime? date = null, bool? refreshSNS = null)
 
 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
 
@@ -1596,11 +1598,12 @@ namespace Example
             var apiInstance = new DatabaseApi(httpClient, config, httpClientHandler);
             var clientId = "clientId_example";  // string | 
             var date = DateTime.Parse("2013-10-20T19:20:30+01:00");  // DateTime? |  (optional) 
+            var refreshSNS = false;  // bool? |  (optional)  (default to false)
 
             try
             {
                 // 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
-                apiInstance.DatabaseGetSnsPostsByDate(clientId, date);
+                apiInstance.DatabaseGetSnsPostsByDate(clientId, date, refreshSNS);
             }
             catch (ApiException  e)
             {
@@ -1620,7 +1623,7 @@ This returns an ApiResponse object which contains the response data, status code
 try
 {
     // 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
-    apiInstance.DatabaseGetSnsPostsByDateWithHttpInfo(clientId, date);
+    apiInstance.DatabaseGetSnsPostsByDateWithHttpInfo(clientId, date, refreshSNS);
 }
 catch (ApiException e)
 {
@@ -1636,6 +1639,7 @@ catch (ApiException e)
 |------|------|-------------|-------|
 | **clientId** | **string** |  |  |
 | **date** | **DateTime?** |  | [optional]  |
+| **refreshSNS** | **bool?** |  | [optional] [default to false] |
 
 ### Return type
 
@@ -1660,7 +1664,7 @@ void (empty response body)
 
 <a id="databasegetsnspostsbyshowname"></a>
 # **DatabaseGetSnsPostsByShowName**
-> void DatabaseGetSnsPostsByShowName (string clientId, string? showName = null)
+> void DatabaseGetSnsPostsByShowName (string clientId, string? showName = null, bool? refreshSNS = null)
 
 按发布者显示名取朋友圈；重名会一并返回。
 
@@ -1692,11 +1696,12 @@ namespace Example
             var apiInstance = new DatabaseApi(httpClient, config, httpClientHandler);
             var clientId = "clientId_example";  // string | 
             var showName = "showName_example";  // string? |  (optional) 
+            var refreshSNS = false;  // bool? |  (optional)  (default to false)
 
             try
             {
                 // 按发布者显示名取朋友圈；重名会一并返回。
-                apiInstance.DatabaseGetSnsPostsByShowName(clientId, showName);
+                apiInstance.DatabaseGetSnsPostsByShowName(clientId, showName, refreshSNS);
             }
             catch (ApiException  e)
             {
@@ -1716,7 +1721,7 @@ This returns an ApiResponse object which contains the response data, status code
 try
 {
     // 按发布者显示名取朋友圈；重名会一并返回。
-    apiInstance.DatabaseGetSnsPostsByShowNameWithHttpInfo(clientId, showName);
+    apiInstance.DatabaseGetSnsPostsByShowNameWithHttpInfo(clientId, showName, refreshSNS);
 }
 catch (ApiException e)
 {
@@ -1732,6 +1737,7 @@ catch (ApiException e)
 |------|------|-------------|-------|
 | **clientId** | **string** |  |  |
 | **showName** | **string?** |  | [optional]  |
+| **refreshSNS** | **bool?** |  | [optional] [default to false] |
 
 ### Return type
 
@@ -1756,7 +1762,7 @@ void (empty response body)
 
 <a id="databasegetsnspostsbyusername"></a>
 # **DatabaseGetSnsPostsByUserName**
-> void DatabaseGetSnsPostsByUserName (string clientId, string? userName = null)
+> void DatabaseGetSnsPostsByUserName (string clientId, string? userName = null, bool? refreshSNS = null)
 
 取某个发布者（真实 UserName / wxid）的朋友圈。
 
@@ -1788,11 +1794,12 @@ namespace Example
             var apiInstance = new DatabaseApi(httpClient, config, httpClientHandler);
             var clientId = "clientId_example";  // string | 
             var userName = "userName_example";  // string? |  (optional) 
+            var refreshSNS = false;  // bool? |  (optional)  (default to false)
 
             try
             {
                 // 取某个发布者（真实 UserName / wxid）的朋友圈。
-                apiInstance.DatabaseGetSnsPostsByUserName(clientId, userName);
+                apiInstance.DatabaseGetSnsPostsByUserName(clientId, userName, refreshSNS);
             }
             catch (ApiException  e)
             {
@@ -1812,7 +1819,7 @@ This returns an ApiResponse object which contains the response data, status code
 try
 {
     // 取某个发布者（真实 UserName / wxid）的朋友圈。
-    apiInstance.DatabaseGetSnsPostsByUserNameWithHttpInfo(clientId, userName);
+    apiInstance.DatabaseGetSnsPostsByUserNameWithHttpInfo(clientId, userName, refreshSNS);
 }
 catch (ApiException e)
 {
@@ -1828,6 +1835,7 @@ catch (ApiException e)
 |------|------|-------------|-------|
 | **clientId** | **string** |  |  |
 | **userName** | **string?** |  | [optional]  |
+| **refreshSNS** | **bool?** |  | [optional] [default to false] |
 
 ### Return type
 

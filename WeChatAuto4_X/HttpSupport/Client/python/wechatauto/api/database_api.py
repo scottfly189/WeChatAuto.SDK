@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
 from datetime import datetime
-from pydantic import StrictInt, StrictStr
+from pydantic import StrictBool, StrictInt, StrictStr
 from typing import Optional
 from wechatauto.models.database_query_request import DatabaseQueryRequest
 
@@ -4040,6 +4040,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         limit: Optional[StrictInt] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4060,6 +4061,8 @@ class DatabaseApi:
         :type client_id: str
         :param limit:
         :type limit: int
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4085,6 +4088,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_serialize(
             client_id=client_id,
             limit=limit,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4110,6 +4114,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         limit: Optional[StrictInt] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4130,6 +4135,8 @@ class DatabaseApi:
         :type client_id: str
         :param limit:
         :type limit: int
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4155,6 +4162,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_serialize(
             client_id=client_id,
             limit=limit,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4180,6 +4188,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         limit: Optional[StrictInt] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4200,6 +4209,8 @@ class DatabaseApi:
         :type client_id: str
         :param limit:
         :type limit: int
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4225,6 +4236,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_serialize(
             client_id=client_id,
             limit=limit,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4245,6 +4257,7 @@ class DatabaseApi:
         self,
         client_id,
         limit,
+        refresh_sns,
         _request_auth,
         _content_type,
         _headers,
@@ -4272,6 +4285,10 @@ class DatabaseApi:
         if limit is not None:
             
             _query_params.append(('limit', limit))
+            
+        if refresh_sns is not None:
+            
+            _query_params.append(('refreshSNS', refresh_sns))
             
         # process the header parameters
         # process the form parameters
@@ -4308,6 +4325,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         var_date: Optional[datetime] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4328,6 +4346,8 @@ class DatabaseApi:
         :type client_id: str
         :param var_date:
         :type var_date: datetime
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4353,6 +4373,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_date_serialize(
             client_id=client_id,
             var_date=var_date,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4378,6 +4399,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         var_date: Optional[datetime] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4398,6 +4420,8 @@ class DatabaseApi:
         :type client_id: str
         :param var_date:
         :type var_date: datetime
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4423,6 +4447,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_date_serialize(
             client_id=client_id,
             var_date=var_date,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4448,6 +4473,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         var_date: Optional[datetime] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4468,6 +4494,8 @@ class DatabaseApi:
         :type client_id: str
         :param var_date:
         :type var_date: datetime
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4493,6 +4521,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_date_serialize(
             client_id=client_id,
             var_date=var_date,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4513,6 +4542,7 @@ class DatabaseApi:
         self,
         client_id,
         var_date,
+        refresh_sns,
         _request_auth,
         _content_type,
         _headers,
@@ -4550,6 +4580,10 @@ class DatabaseApi:
             else:
                 _query_params.append(('date', var_date))
             
+        if refresh_sns is not None:
+            
+            _query_params.append(('refreshSNS', refresh_sns))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -4585,6 +4619,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         show_name: Optional[StrictStr] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4605,6 +4640,8 @@ class DatabaseApi:
         :type client_id: str
         :param show_name:
         :type show_name: str
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4630,6 +4667,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_show_name_serialize(
             client_id=client_id,
             show_name=show_name,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4655,6 +4693,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         show_name: Optional[StrictStr] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4675,6 +4714,8 @@ class DatabaseApi:
         :type client_id: str
         :param show_name:
         :type show_name: str
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4700,6 +4741,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_show_name_serialize(
             client_id=client_id,
             show_name=show_name,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4725,6 +4767,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         show_name: Optional[StrictStr] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4745,6 +4788,8 @@ class DatabaseApi:
         :type client_id: str
         :param show_name:
         :type show_name: str
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4770,6 +4815,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_show_name_serialize(
             client_id=client_id,
             show_name=show_name,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4790,6 +4836,7 @@ class DatabaseApi:
         self,
         client_id,
         show_name,
+        refresh_sns,
         _request_auth,
         _content_type,
         _headers,
@@ -4817,6 +4864,10 @@ class DatabaseApi:
         if show_name is not None:
             
             _query_params.append(('showName', show_name))
+            
+        if refresh_sns is not None:
+            
+            _query_params.append(('refreshSNS', refresh_sns))
             
         # process the header parameters
         # process the form parameters
@@ -4853,6 +4904,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         user_name: Optional[StrictStr] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4873,6 +4925,8 @@ class DatabaseApi:
         :type client_id: str
         :param user_name:
         :type user_name: str
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4898,6 +4952,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_user_name_serialize(
             client_id=client_id,
             user_name=user_name,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4923,6 +4978,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         user_name: Optional[StrictStr] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4943,6 +4999,8 @@ class DatabaseApi:
         :type client_id: str
         :param user_name:
         :type user_name: str
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4968,6 +5026,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_user_name_serialize(
             client_id=client_id,
             user_name=user_name,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4993,6 +5052,7 @@ class DatabaseApi:
         self,
         client_id: StrictStr,
         user_name: Optional[StrictStr] = None,
+        refresh_sns: Optional[StrictBool] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -5013,6 +5073,8 @@ class DatabaseApi:
         :type client_id: str
         :param user_name:
         :type user_name: str
+        :param refresh_sns:
+        :type refresh_sns: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -5038,6 +5100,7 @@ class DatabaseApi:
         _param = self._database_get_sns_posts_by_user_name_serialize(
             client_id=client_id,
             user_name=user_name,
+            refresh_sns=refresh_sns,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -5058,6 +5121,7 @@ class DatabaseApi:
         self,
         client_id,
         user_name,
+        refresh_sns,
         _request_auth,
         _content_type,
         _headers,
@@ -5085,6 +5149,10 @@ class DatabaseApi:
         if user_name is not None:
             
             _query_params.append(('userName', user_name))
+            
+        if refresh_sns is not None:
+            
+            _query_params.append(('refreshSNS', refresh_sns))
             
         # process the header parameters
         # process the form parameters

@@ -235,7 +235,8 @@ public class DatabaseApiTest {
     public void databaseGetSnsPostsTest() throws ApiException {
         String clientId = null;
         Integer limit = null;
-        api.databaseGetSnsPosts(clientId, limit);
+        Boolean refreshSNS = null;
+        api.databaseGetSnsPosts(clientId, limit, refreshSNS);
         // TODO: test validations
     }
 
@@ -248,7 +249,8 @@ public class DatabaseApiTest {
     public void databaseGetSnsPostsByDateTest() throws ApiException {
         String clientId = null;
         OffsetDateTime date = null;
-        api.databaseGetSnsPostsByDate(clientId, date);
+        Boolean refreshSNS = null;
+        api.databaseGetSnsPostsByDate(clientId, date, refreshSNS);
         // TODO: test validations
     }
 
@@ -261,7 +263,8 @@ public class DatabaseApiTest {
     public void databaseGetSnsPostsByShowNameTest() throws ApiException {
         String clientId = null;
         String showName = null;
-        api.databaseGetSnsPostsByShowName(clientId, showName);
+        Boolean refreshSNS = null;
+        api.databaseGetSnsPostsByShowName(clientId, showName, refreshSNS);
         // TODO: test validations
     }
 
@@ -274,7 +277,8 @@ public class DatabaseApiTest {
     public void databaseGetSnsPostsByUserNameTest() throws ApiException {
         String clientId = null;
         String userName = null;
-        api.databaseGetSnsPostsByUserName(clientId, userName);
+        Boolean refreshSNS = null;
+        api.databaseGetSnsPostsByUserName(clientId, userName, refreshSNS);
         // TODO: test validations
     }
 

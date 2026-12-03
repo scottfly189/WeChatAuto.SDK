@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"testing"
-	openapiclient "github.com/scottfly189/WeChatAuto.SDK/WeChatAuto4_X/HttpSupport/Client/go"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
 )
 
 func Test_wechatauto_DatabaseAPIService(t *testing.T) {
@@ -325,4 +325,3 @@ func Test_wechatauto_DatabaseAPIService(t *testing.T) {
 	})
 
 }
-

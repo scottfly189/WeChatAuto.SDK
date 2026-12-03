@@ -63,6 +63,7 @@ docs/SetDoNotDisturbRequest.md
 docs/SetTopMostRequest.md
 docs/Size.md
 docs/SizeF.md
+docs/StreamApi.md
 docs/SubWindowRequest.md
 docs/SwitchNavigationRequest.md
 docs/TapRequest.md
@@ -82,6 +83,7 @@ src/api/GroupsApi.js
 src/api/MessagesApi.js
 src/api/MomentsApi.js
 src/api/NavigationApi.js
+src/api/StreamApi.js
 src/api/WindowApi.js
 src/index.js
 src/model/AddFriendsOptions.js
@@ -150,6 +152,7 @@ test/api/GroupsApi.spec.js
 test/api/MessagesApi.spec.js
 test/api/MomentsApi.spec.js
 test/api/NavigationApi.spec.js
+test/api/StreamApi.spec.js
 test/api/WindowApi.spec.js
 test/model/AddFriendsOptions.spec.js
 test/model/AddFriendsRequest.spec.js

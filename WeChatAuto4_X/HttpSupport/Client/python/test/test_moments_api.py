@@ -47,6 +47,13 @@ class TestMomentsApi(unittest.TestCase):
         """
         pass
 
+    def test_moments_refresh(self) -> None:
+        """Test case for moments_refresh
+
+        刷新朋友圈并等待数据落库。
+        """
+        pass
+
     def test_moments_remove(self) -> None:
         """Test case for moments_remove
 

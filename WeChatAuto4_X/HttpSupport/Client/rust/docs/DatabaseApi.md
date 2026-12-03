@@ -466,7 +466,7 @@ Name | Type | Description  | Required | Notes
 
 ## database_get_sns_posts
 
-> database_get_sns_posts(client_id, limit)
+> database_get_sns_posts(client_id, limit, refresh_sns)
 取最近 N 条朋友圈（含媒体、点赞、评论）。
 
 ### Parameters
@@ -476,6 +476,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **client_id** | **String** |  | [required] |
 **limit** | Option<**i32**> |  |  |[default to 20]
+**refresh_sns** | Option<**bool**> |  |  |[default to false]
 
 ### Return type
 
@@ -495,7 +496,7 @@ Name | Type | Description  | Required | Notes
 
 ## database_get_sns_posts_by_date
 
-> database_get_sns_posts_by_date(client_id, date)
+> database_get_sns_posts_by_date(client_id, date, refresh_sns)
 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
 
 ### Parameters
@@ -505,6 +506,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **client_id** | **String** |  | [required] |
 **date** | Option<**chrono::DateTime<chrono::FixedOffset>**> |  |  |
+**refresh_sns** | Option<**bool**> |  |  |[default to false]
 
 ### Return type
 
@@ -524,7 +526,7 @@ Name | Type | Description  | Required | Notes
 
 ## database_get_sns_posts_by_show_name
 
-> database_get_sns_posts_by_show_name(client_id, show_name)
+> database_get_sns_posts_by_show_name(client_id, show_name, refresh_sns)
 按发布者显示名取朋友圈；重名会一并返回。
 
 ### Parameters
@@ -534,6 +536,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **client_id** | **String** |  | [required] |
 **show_name** | Option<**String**> |  |  |
+**refresh_sns** | Option<**bool**> |  |  |[default to false]
 
 ### Return type
 
@@ -553,7 +556,7 @@ Name | Type | Description  | Required | Notes
 
 ## database_get_sns_posts_by_user_name
 
-> database_get_sns_posts_by_user_name(client_id, user_name)
+> database_get_sns_posts_by_user_name(client_id, user_name, refresh_sns)
 取某个发布者（真实 UserName / wxid）的朋友圈。
 
 ### Parameters
@@ -563,6 +566,7 @@ Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **client_id** | **String** |  | [required] |
 **user_name** | Option<**String**> |  |  |
+**refresh_sns** | Option<**bool**> |  |  |[default to false]
 
 ### Return type
 

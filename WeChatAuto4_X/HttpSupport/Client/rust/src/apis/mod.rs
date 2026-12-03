@@ -119,6 +119,7 @@ pub mod groups_api;
 pub mod messages_api;
 pub mod moments_api;
 pub mod navigation_api;
+pub mod stream_api;
 pub mod window_api;
 
 pub mod configuration;

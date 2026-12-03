@@ -331,8 +331,9 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        void DatabaseGetSnsPosts(string clientId, int? limit = default);
+        void DatabaseGetSnsPosts(string clientId, int? limit = default, bool? refreshSNS = default);
 
         /// <summary>
         /// 取最近 N 条朋友圈（含媒体、点赞、评论）。
@@ -343,16 +344,18 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        ApiResponse<Object> DatabaseGetSnsPostsWithHttpInfo(string clientId, int? limit = default);
+        ApiResponse<Object> DatabaseGetSnsPostsWithHttpInfo(string clientId, int? limit = default, bool? refreshSNS = default);
         /// <summary>
         /// 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
         /// </summary>
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        void DatabaseGetSnsPostsByDate(string clientId, DateTime? date = default);
+        void DatabaseGetSnsPostsByDate(string clientId, DateTime? date = default, bool? refreshSNS = default);
 
         /// <summary>
         /// 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
@@ -363,16 +366,18 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        ApiResponse<Object> DatabaseGetSnsPostsByDateWithHttpInfo(string clientId, DateTime? date = default);
+        ApiResponse<Object> DatabaseGetSnsPostsByDateWithHttpInfo(string clientId, DateTime? date = default, bool? refreshSNS = default);
         /// <summary>
         /// 按发布者显示名取朋友圈；重名会一并返回。
         /// </summary>
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        void DatabaseGetSnsPostsByShowName(string clientId, string? showName = default);
+        void DatabaseGetSnsPostsByShowName(string clientId, string? showName = default, bool? refreshSNS = default);
 
         /// <summary>
         /// 按发布者显示名取朋友圈；重名会一并返回。
@@ -383,16 +388,18 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        ApiResponse<Object> DatabaseGetSnsPostsByShowNameWithHttpInfo(string clientId, string? showName = default);
+        ApiResponse<Object> DatabaseGetSnsPostsByShowNameWithHttpInfo(string clientId, string? showName = default, bool? refreshSNS = default);
         /// <summary>
         /// 取某个发布者（真实 UserName / wxid）的朋友圈。
         /// </summary>
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        void DatabaseGetSnsPostsByUserName(string clientId, string? userName = default);
+        void DatabaseGetSnsPostsByUserName(string clientId, string? userName = default, bool? refreshSNS = default);
 
         /// <summary>
         /// 取某个发布者（真实 UserName / wxid）的朋友圈。
@@ -403,8 +410,9 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        ApiResponse<Object> DatabaseGetSnsPostsByUserNameWithHttpInfo(string clientId, string? userName = default);
+        ApiResponse<Object> DatabaseGetSnsPostsByUserNameWithHttpInfo(string clientId, string? userName = default, bool? refreshSNS = default);
         /// <summary>
         /// 执行一条 SELECT 查询（仅查询，不允许写操作；不会自动追加当前微信号条件）。
         /// </summary>
@@ -880,9 +888,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        System.Threading.Tasks.Task DatabaseGetSnsPostsAsync(string clientId, int? limit = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task DatabaseGetSnsPostsAsync(string clientId, int? limit = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 取最近 N 条朋友圈（含媒体、点赞、评论）。
@@ -893,9 +902,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsWithHttpInfoAsync(string clientId, int? limit = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsWithHttpInfoAsync(string clientId, int? limit = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
         /// </summary>
@@ -905,9 +915,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        System.Threading.Tasks.Task DatabaseGetSnsPostsByDateAsync(string clientId, DateTime? date = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task DatabaseGetSnsPostsByDateAsync(string clientId, DateTime? date = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
@@ -918,9 +929,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsByDateWithHttpInfoAsync(string clientId, DateTime? date = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsByDateWithHttpInfoAsync(string clientId, DateTime? date = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// 按发布者显示名取朋友圈；重名会一并返回。
         /// </summary>
@@ -930,9 +942,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        System.Threading.Tasks.Task DatabaseGetSnsPostsByShowNameAsync(string clientId, string? showName = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task DatabaseGetSnsPostsByShowNameAsync(string clientId, string? showName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 按发布者显示名取朋友圈；重名会一并返回。
@@ -943,9 +956,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsByShowNameWithHttpInfoAsync(string clientId, string? showName = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsByShowNameWithHttpInfoAsync(string clientId, string? showName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// 取某个发布者（真实 UserName / wxid）的朋友圈。
         /// </summary>
@@ -955,9 +969,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        System.Threading.Tasks.Task DatabaseGetSnsPostsByUserNameAsync(string clientId, string? userName = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task DatabaseGetSnsPostsByUserNameAsync(string clientId, string? userName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 取某个发布者（真实 UserName / wxid）的朋友圈。
@@ -968,9 +983,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsByUserNameWithHttpInfoAsync(string clientId, string? userName = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Object>> DatabaseGetSnsPostsByUserNameWithHttpInfoAsync(string clientId, string? userName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// 执行一条 SELECT 查询（仅查询，不允许写操作；不会自动追加当前微信号条件）。
         /// </summary>
@@ -3275,10 +3291,11 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        public void DatabaseGetSnsPosts(string clientId, int? limit = default)
+        public void DatabaseGetSnsPosts(string clientId, int? limit = default, bool? refreshSNS = default)
         {
-            DatabaseGetSnsPostsWithHttpInfo(clientId, limit);
+            DatabaseGetSnsPostsWithHttpInfo(clientId, limit, refreshSNS);
         }
 
         /// <summary>
@@ -3287,8 +3304,9 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsWithHttpInfo(string clientId, int? limit = default)
+        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsWithHttpInfo(string clientId, int? limit = default, bool? refreshSNS = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3313,6 +3331,10 @@ namespace WeChatAuto.Client.Api
             if (limit != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required
@@ -3339,11 +3361,12 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        public async System.Threading.Tasks.Task DatabaseGetSnsPostsAsync(string clientId, int? limit = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task DatabaseGetSnsPostsAsync(string clientId, int? limit = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            await DatabaseGetSnsPostsWithHttpInfoAsync(clientId, limit, cancellationToken).ConfigureAwait(false);
+            await DatabaseGetSnsPostsWithHttpInfoAsync(clientId, limit, refreshSNS, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -3352,9 +3375,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="limit"> (optional, default to 20)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsWithHttpInfoAsync(string clientId, int? limit = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsWithHttpInfoAsync(string clientId, int? limit = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3381,6 +3405,10 @@ namespace WeChatAuto.Client.Api
             if (limit != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required
@@ -3408,10 +3436,11 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        public void DatabaseGetSnsPostsByDate(string clientId, DateTime? date = default)
+        public void DatabaseGetSnsPostsByDate(string clientId, DateTime? date = default, bool? refreshSNS = default)
         {
-            DatabaseGetSnsPostsByDateWithHttpInfo(clientId, date);
+            DatabaseGetSnsPostsByDateWithHttpInfo(clientId, date, refreshSNS);
         }
 
         /// <summary>
@@ -3420,8 +3449,9 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsByDateWithHttpInfo(string clientId, DateTime? date = default)
+        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsByDateWithHttpInfo(string clientId, DateTime? date = default, bool? refreshSNS = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3446,6 +3476,10 @@ namespace WeChatAuto.Client.Api
             if (date != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "date", date));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required
@@ -3472,11 +3506,12 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        public async System.Threading.Tasks.Task DatabaseGetSnsPostsByDateAsync(string clientId, DateTime? date = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task DatabaseGetSnsPostsByDateAsync(string clientId, DateTime? date = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            await DatabaseGetSnsPostsByDateWithHttpInfoAsync(clientId, date, cancellationToken).ConfigureAwait(false);
+            await DatabaseGetSnsPostsByDateWithHttpInfoAsync(clientId, date, refreshSNS, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -3485,9 +3520,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="date"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsByDateWithHttpInfoAsync(string clientId, DateTime? date = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsByDateWithHttpInfoAsync(string clientId, DateTime? date = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3514,6 +3550,10 @@ namespace WeChatAuto.Client.Api
             if (date != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "date", date));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required
@@ -3541,10 +3581,11 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        public void DatabaseGetSnsPostsByShowName(string clientId, string? showName = default)
+        public void DatabaseGetSnsPostsByShowName(string clientId, string? showName = default, bool? refreshSNS = default)
         {
-            DatabaseGetSnsPostsByShowNameWithHttpInfo(clientId, showName);
+            DatabaseGetSnsPostsByShowNameWithHttpInfo(clientId, showName, refreshSNS);
         }
 
         /// <summary>
@@ -3553,8 +3594,9 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsByShowNameWithHttpInfo(string clientId, string? showName = default)
+        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsByShowNameWithHttpInfo(string clientId, string? showName = default, bool? refreshSNS = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3579,6 +3621,10 @@ namespace WeChatAuto.Client.Api
             if (showName != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "showName", showName));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required
@@ -3605,11 +3651,12 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        public async System.Threading.Tasks.Task DatabaseGetSnsPostsByShowNameAsync(string clientId, string? showName = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task DatabaseGetSnsPostsByShowNameAsync(string clientId, string? showName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            await DatabaseGetSnsPostsByShowNameWithHttpInfoAsync(clientId, showName, cancellationToken).ConfigureAwait(false);
+            await DatabaseGetSnsPostsByShowNameWithHttpInfoAsync(clientId, showName, refreshSNS, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -3618,9 +3665,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="showName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsByShowNameWithHttpInfoAsync(string clientId, string? showName = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsByShowNameWithHttpInfoAsync(string clientId, string? showName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3647,6 +3695,10 @@ namespace WeChatAuto.Client.Api
             if (showName != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "showName", showName));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required
@@ -3674,10 +3726,11 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns></returns>
-        public void DatabaseGetSnsPostsByUserName(string clientId, string? userName = default)
+        public void DatabaseGetSnsPostsByUserName(string clientId, string? userName = default, bool? refreshSNS = default)
         {
-            DatabaseGetSnsPostsByUserNameWithHttpInfo(clientId, userName);
+            DatabaseGetSnsPostsByUserNameWithHttpInfo(clientId, userName, refreshSNS);
         }
 
         /// <summary>
@@ -3686,8 +3739,9 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <returns>ApiResponse of Object(void)</returns>
-        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsByUserNameWithHttpInfo(string clientId, string? userName = default)
+        public WeChatAuto.Client.Client.ApiResponse<Object> DatabaseGetSnsPostsByUserNameWithHttpInfo(string clientId, string? userName = default, bool? refreshSNS = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3712,6 +3766,10 @@ namespace WeChatAuto.Client.Api
             if (userName != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "userName", userName));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required
@@ -3738,11 +3796,12 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of void</returns>
-        public async System.Threading.Tasks.Task DatabaseGetSnsPostsByUserNameAsync(string clientId, string? userName = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task DatabaseGetSnsPostsByUserNameAsync(string clientId, string? userName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            await DatabaseGetSnsPostsByUserNameWithHttpInfoAsync(clientId, userName, cancellationToken).ConfigureAwait(false);
+            await DatabaseGetSnsPostsByUserNameWithHttpInfoAsync(clientId, userName, refreshSNS, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -3751,9 +3810,10 @@ namespace WeChatAuto.Client.Api
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="clientId"></param>
         /// <param name="userName"> (optional)</param>
+        /// <param name="refreshSNS"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
-        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsByUserNameWithHttpInfoAsync(string clientId, string? userName = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> DatabaseGetSnsPostsByUserNameWithHttpInfoAsync(string clientId, string? userName = default, bool? refreshSNS = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'clientId' is set
             if (clientId == null)
@@ -3780,6 +3840,10 @@ namespace WeChatAuto.Client.Api
             if (userName != null)
             {
                 localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "userName", userName));
+            }
+            if (refreshSNS != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(WeChatAuto.Client.Client.ClientUtils.ParameterToMultiMap("", "refreshSNS", refreshSNS));
             }
 
             // authentication (ApiKey) required

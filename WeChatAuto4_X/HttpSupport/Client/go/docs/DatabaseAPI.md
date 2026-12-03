@@ -1053,7 +1053,7 @@ Name | Type | Description  | Notes
 
 ## DatabaseGetSnsPosts
 
-> DatabaseGetSnsPosts(ctx, clientId).Limit(limit).Execute()
+> DatabaseGetSnsPosts(ctx, clientId).Limit(limit).RefreshSNS(refreshSNS).Execute()
 
 取最近 N 条朋友圈（含媒体、点赞、评论）。
 
@@ -1072,10 +1072,11 @@ import (
 func main() {
 	clientId := "clientId_example" // string | 
 	limit := int32(56) // int32 |  (optional) (default to 20)
+	refreshSNS := true // bool |  (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPosts(context.Background(), clientId).Limit(limit).Execute()
+	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPosts(context.Background(), clientId).Limit(limit).RefreshSNS(refreshSNS).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabaseAPI.DatabaseGetSnsPosts``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -1100,6 +1101,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **limit** | **int32** |  | [default to 20]
+ **refreshSNS** | **bool** |  | [default to false]
 
 ### Return type
 
@@ -1121,7 +1123,7 @@ Name | Type | Description  | Notes
 
 ## DatabaseGetSnsPostsByDate
 
-> DatabaseGetSnsPostsByDate(ctx, clientId).Date(date).Execute()
+> DatabaseGetSnsPostsByDate(ctx, clientId).Date(date).RefreshSNS(refreshSNS).Execute()
 
 取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。
 
@@ -1141,10 +1143,11 @@ import (
 func main() {
 	clientId := "clientId_example" // string | 
 	date := time.Now() // time.Time |  (optional)
+	refreshSNS := true // bool |  (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPostsByDate(context.Background(), clientId).Date(date).Execute()
+	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPostsByDate(context.Background(), clientId).Date(date).RefreshSNS(refreshSNS).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabaseAPI.DatabaseGetSnsPostsByDate``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -1169,6 +1172,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **date** | **time.Time** |  | 
+ **refreshSNS** | **bool** |  | [default to false]
 
 ### Return type
 
@@ -1190,7 +1194,7 @@ Name | Type | Description  | Notes
 
 ## DatabaseGetSnsPostsByShowName
 
-> DatabaseGetSnsPostsByShowName(ctx, clientId).ShowName(showName).Execute()
+> DatabaseGetSnsPostsByShowName(ctx, clientId).ShowName(showName).RefreshSNS(refreshSNS).Execute()
 
 按发布者显示名取朋友圈；重名会一并返回。
 
@@ -1209,10 +1213,11 @@ import (
 func main() {
 	clientId := "clientId_example" // string | 
 	showName := "showName_example" // string |  (optional)
+	refreshSNS := true // bool |  (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPostsByShowName(context.Background(), clientId).ShowName(showName).Execute()
+	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPostsByShowName(context.Background(), clientId).ShowName(showName).RefreshSNS(refreshSNS).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabaseAPI.DatabaseGetSnsPostsByShowName``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -1237,6 +1242,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **showName** | **string** |  | 
+ **refreshSNS** | **bool** |  | [default to false]
 
 ### Return type
 
@@ -1258,7 +1264,7 @@ Name | Type | Description  | Notes
 
 ## DatabaseGetSnsPostsByUserName
 
-> DatabaseGetSnsPostsByUserName(ctx, clientId).UserName(userName).Execute()
+> DatabaseGetSnsPostsByUserName(ctx, clientId).UserName(userName).RefreshSNS(refreshSNS).Execute()
 
 取某个发布者（真实 UserName / wxid）的朋友圈。
 
@@ -1277,10 +1283,11 @@ import (
 func main() {
 	clientId := "clientId_example" // string | 
 	userName := "userName_example" // string |  (optional)
+	refreshSNS := true // bool |  (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPostsByUserName(context.Background(), clientId).UserName(userName).Execute()
+	r, err := apiClient.DatabaseAPI.DatabaseGetSnsPostsByUserName(context.Background(), clientId).UserName(userName).RefreshSNS(refreshSNS).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabaseAPI.DatabaseGetSnsPostsByUserName``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -1305,6 +1312,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **userName** | **string** |  | 
+ **refreshSNS** | **bool** |  | [default to false]
 
 ### Return type
 

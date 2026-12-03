@@ -71,6 +71,20 @@ public:
             
     );
     /**
+    * 刷新朋友圈并等待数据落库。.
+    *
+    * 
+    * \param clientId  *Required*
+    */
+    Response<
+            String
+        >
+    momentsRefresh(
+            
+            std::string clientId
+            
+    );
+    /**
     * 删除自己发的朋友圈（按文字内容）。.
     *
     * 

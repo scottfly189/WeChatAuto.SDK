@@ -84,6 +84,24 @@ namespace WeChatAuto.Client.Api
         /// <returns>ApiResponse of Object(void)</returns>
         ApiResponse<Object> MomentsOpenWithHttpInfo(string clientId);
         /// <summary>
+        /// 刷新朋友圈并等待数据落库。
+        /// </summary>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <returns></returns>
+        void MomentsRefresh(string clientId);
+
+        /// <summary>
+        /// 刷新朋友圈并等待数据落库。
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <returns>ApiResponse of Object(void)</returns>
+        ApiResponse<Object> MomentsRefreshWithHttpInfo(string clientId);
+        /// <summary>
         /// 删除自己发的朋友圈（按文字内容）。
         /// </summary>
         /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
@@ -183,6 +201,29 @@ namespace WeChatAuto.Client.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse</returns>
         System.Threading.Tasks.Task<ApiResponse<Object>> MomentsOpenWithHttpInfoAsync(string clientId, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 刷新朋友圈并等待数据落库。
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of void</returns>
+        System.Threading.Tasks.Task MomentsRefreshAsync(string clientId, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 刷新朋友圈并等待数据落库。
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse</returns>
+        System.Threading.Tasks.Task<ApiResponse<Object>> MomentsRefreshWithHttpInfoAsync(string clientId, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// 删除自己发的朋友圈（按文字内容）。
         /// </summary>
@@ -790,6 +831,127 @@ namespace WeChatAuto.Client.Api
             if (this.ExceptionFactory != null)
             {
                 Exception _exception = this.ExceptionFactory("MomentsOpen", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// 刷新朋友圈并等待数据落库。 
+        /// </summary>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <returns></returns>
+        public void MomentsRefresh(string clientId)
+        {
+            MomentsRefreshWithHttpInfo(clientId);
+        }
+
+        /// <summary>
+        /// 刷新朋友圈并等待数据落库。 
+        /// </summary>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <returns>ApiResponse of Object(void)</returns>
+        public WeChatAuto.Client.Client.ApiResponse<Object> MomentsRefreshWithHttpInfo(string clientId)
+        {
+            // verify the required parameter 'clientId' is set
+            if (clientId == null)
+                throw new WeChatAuto.Client.Client.ApiException(400, "Missing required parameter 'clientId' when calling MomentsApi->MomentsRefresh");
+
+            WeChatAuto.Client.Client.RequestOptions localVarRequestOptions = new WeChatAuto.Client.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+            };
+
+            var localVarContentType = WeChatAuto.Client.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = WeChatAuto.Client.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("clientId", WeChatAuto.Client.Client.ClientUtils.ParameterToString(clientId)); // path parameter
+
+            // authentication (ApiKey) required
+            if (!string.IsNullOrEmpty(this.Configuration.GetApiKeyWithPrefix("X-API-Key")))
+            {
+                localVarRequestOptions.HeaderParameters.Add("X-API-Key", this.Configuration.GetApiKeyWithPrefix("X-API-Key"));
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<Object>("/api/v1/clients/{clientId}/moments/refresh", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("MomentsRefresh", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// 刷新朋友圈并等待数据落库。 
+        /// </summary>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of void</returns>
+        public async System.Threading.Tasks.Task MomentsRefreshAsync(string clientId, System.Threading.CancellationToken cancellationToken = default)
+        {
+            await MomentsRefreshWithHttpInfoAsync(clientId, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// 刷新朋友圈并等待数据落库。 
+        /// </summary>
+        /// <exception cref="WeChatAuto.Client.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="clientId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse</returns>
+        public async System.Threading.Tasks.Task<WeChatAuto.Client.Client.ApiResponse<Object>> MomentsRefreshWithHttpInfoAsync(string clientId, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'clientId' is set
+            if (clientId == null)
+                throw new WeChatAuto.Client.Client.ApiException(400, "Missing required parameter 'clientId' when calling MomentsApi->MomentsRefresh");
+
+
+            WeChatAuto.Client.Client.RequestOptions localVarRequestOptions = new WeChatAuto.Client.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+            };
+
+
+            var localVarContentType = WeChatAuto.Client.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = WeChatAuto.Client.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("clientId", WeChatAuto.Client.Client.ClientUtils.ParameterToString(clientId)); // path parameter
+
+            // authentication (ApiKey) required
+            if (!string.IsNullOrEmpty(this.Configuration.GetApiKeyWithPrefix("X-API-Key")))
+            {
+                localVarRequestOptions.HeaderParameters.Add("X-API-Key", this.Configuration.GetApiKeyWithPrefix("X-API-Key"));
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<Object>("/api/v1/clients/{clientId}/moments/refresh", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("MomentsRefresh", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
