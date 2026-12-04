@@ -580,6 +580,7 @@ Base：`/api/v1/clients/{clientId}/database`
 | `GET` | `/messages/search-all` | 跨所有微信号搜索正文 | `keyword`、`chatUsername`（可选） |
 | `GET` | `/rooms` | 获取全部群聊 | — |
 | `GET` | `/rooms/{roomUsername}/members` | 按群 username 取成员 | — |
+| `GET` | `/rooms/{roomUsername}/notice` | 按群 username 取当前群公告；没有公告返回 404 | — |
 | `GET` | `/rooms/by-show-name` | 按群显示名取群，重名返回多个 | `showName`（query） |
 | `GET` | `/rooms/by-show-name/first` | 按群显示名取第一条群 | `showName`（query） |
 | `GET` | `/rooms/by-show-name/members` | 按群显示名取成员 | `showName`（query） |
@@ -594,6 +595,8 @@ Base：`/api/v1/clients/{clientId}/database`
 > `refreshSNS=true` 会先打开朋友圈并点击刷新，再返回查询结果；会额外等待 2–5 秒，默认 `false`。不传该参数时只读当前中间表，速度不受影响。
 >
 > `/query` 只接受 `SELECT`（含 `WITH ... SELECT`），不会自动追加 `FromWechatWxId` 条件；SQL 由调用方自己拼，注意注入风险。复杂报表建议直接连中间库，详见 [数据库 Schema](schema.md)。
+
+> `/rooms/{roomUsername}/notice` 返回该群当前公告的正文、最后编辑人（username/wxid）和发布时间；公告被清空或已退群时返回 404。编辑人需要显示名时，再用返回的 `EditorWxId` 调 `/contacts/{userName}` 查询。
 
 ### 9.10 常用请求示例
 
@@ -626,6 +629,10 @@ curl -G http://localhost:5000/api/v1/clients/<wxid>/database/messages/recent \
   --data-urlencode "count=20"
 
 curl http://localhost:5000/api/v1/clients/<wxid>/database/messages/max-sort-seq \
+  -H "X-API-Key: your-key"
+
+# 群公告（没有公告/已清空/已退群时返回 404）
+curl http://localhost:5000/api/v1/clients/<wxid>/database/rooms/123@chatroom/notice \
   -H "X-API-Key: your-key"
 
 # 转发多条 / 轮询拉取

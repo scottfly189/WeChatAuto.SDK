@@ -904,6 +904,41 @@
         }
       }
     },
+    "/api/v1/clients/{clientId}/database/rooms/{roomUsername}/notice": {
+      "get": {
+        "tags": [
+          "Database"
+        ],
+        "summary": "按群 username 取当前群公告；没有公告、公告已清空或已退群时返回 404。",
+        "operationId": "Database_GetRoomNotice",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roomUsername",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/clients/{clientId}/database/rooms/by-show-name": {
       "get": {
         "tags": [

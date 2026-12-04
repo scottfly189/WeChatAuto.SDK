@@ -1106,6 +1106,7 @@ availability: vip
 
     GET /api/v1/clients/{clientId}/database/rooms
     GET /api/v1/clients/{clientId}/database/rooms/{roomUsername}/members
+    GET /api/v1/clients/{clientId}/database/rooms/{roomUsername}/notice
     GET /api/v1/clients/{clientId}/database/rooms/by-show-name?showName=
     GET /api/v1/clients/{clientId}/database/rooms/by-show-name/first?showName=
     GET /api/v1/clients/{clientId}/database/rooms/by-show-name/members?showName=
