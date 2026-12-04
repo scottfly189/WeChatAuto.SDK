@@ -1326,11 +1326,12 @@ var all = client.SearchAllMessages("合同");
 - `SenderDisplayName`：发送者显示名；
 - `QuoteDisplayName`：被引用消息的显示名（有引用时）。
 
-#### 7.12.3 群与群成员
+#### 7.12.3 群、群成员与群公告
 
 | 方法 | 说明 |
 |---|---|
 | `GetRoomMembers(roomUsername)` | 按群 username 取成员，并带上群名片和各人的显示名 |
+| `GetChatRoomNotice(roomUsername)` | 按群 username 取当前群公告（正文、最后编辑人、发布时间）；没有公告、公告已清空或已退群返回 `null` |
 | `GetAllChatRooms()` | 取当前微信号全部群聊（`UserName` 含 `@chatroom`，不含已删除） |
 | `GetChatRoomWithShowName(showName)` | 按群的显示名精确取一个；重名时返回 `UserName` 升序的第一条 |
 | `GetChatRoomsWithShowName(showName)` | 按群的显示名精确取多个，处理重名 |
@@ -1356,7 +1357,25 @@ if (room != null)
 
 // 只看“群”类型的群
 var chatRooms = client.GetChatRoomsByLocalType(ContactLocalType.ChatRoom);
+
+// 群公告：一个群最多一条，没有公告/已清空/已退群时返回 null
+var notice = client.GetChatRoomNotice(room.UserName);
+if (notice != null)
+{
+    Console.WriteLine($"{notice.RoomUsername} {notice.PublishTime}: {notice.Announcement}");
+
+    // EditorWxId 是 username（wxid / 自定义 username / @openim），要显示名再查联系人
+    var editor = client.GetContact(notice.EditorWxId);
+    Console.WriteLine(editor?.ShowName ?? notice.EditorWxId);
+}
 ```
+
+`WeChatChatRoomNotice` 的常用字段：
+
+- `RoomUsername`：群 username，如 `123@chatroom`；
+- `Announcement`：公告正文，原样保存（保留换行、emoji，不转 HTML）；
+- `EditorWxId`：最后编辑人的 username（wxid / 自定义 username / `@openim`），显示名用 `GetContact` 查；
+- `PublishTime`：公告发布时间，Unix 秒；`0` 表示原生库没有写这个字段。
 
 #### 7.12.4 朋友圈
 
@@ -1435,13 +1454,14 @@ Console.WriteLine(storageRoot);
 - **走 API**：适合常规业务，不用关心表名和字段名，升级时也更稳；
 - **走 SQL**：适合复杂报表、跨表统计、和客户已有 BI / 数仓对接；表结构见 [数据库 Schema（VIP 中间表）](schema.md)。
 
-VIP 中间表一共 7 张：
+VIP 中间表一共 8 张：
 
 | 表名 | 它负责什么 |
 |---|---|
 | `wechat_contact` | 通讯录：好友、群、公众号等，显示名、备注、头像、地区、来源都在这里 |
 | `wechat_message` | 一条条聊天消息，包括文字、图片、语音、引用等 |
 | `wechat_chat_room_member` | 某个群里有哪些人，以及每个人的群名片 |
+| `wechat_chat_room_notice` | 某个群当前有效的公告正文、最后编辑人（wxid）、发布时间 |
 | `wechat_sns_post` | 一条条朋友圈动态 |
 | `wechat_sns_like` | 某条动态下面的点赞 |
 | `wechat_sns_comment` | 某条动态下面的评论（含回复） |

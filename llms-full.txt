@@ -265,7 +265,7 @@ VIP 能力目录
 
 6) 中间表（仅 VIP）
 
-七张表: wechat_contact、wechat_message、wechat_chat_room_member、wechat_sns_post、wechat_sns_like、wechat_sns_comment、wechat_sns_media。多微信号默认写入同一套库，用 FromWechatWxId 区分所属账号。默认 SQLite，也可改用其它 SqlSugar 支持的数据库。中间表由同步写入；Query 只允许 SELECT（含 WITH ... SELECT），不会自动追加 FromWechatWxId。
+八张表: wechat_contact、wechat_message、wechat_chat_room_member、wechat_chat_room_notice、wechat_sns_post、wechat_sns_like、wechat_sns_comment、wechat_sns_media。多微信号默认写入同一套库，用 FromWechatWxId 区分所属账号。默认 SQLite，也可改用其它 SqlSugar 支持的数据库。中间表由同步写入；Query 只允许 SELECT（含 WITH ... SELECT），不会自动追加 FromWechatWxId。
 
 7) HTTP 的 clientId
 
@@ -832,12 +832,14 @@ var incoming = client.GetNewMessages(cursor);
     IList<WeChatContact> GetChatRoomsWithShowName(string showName)
     IList<WeChatRoomMemberQueryResult> GetRoomMembers(string roomUsername)
     IList<WeChatRoomMemberQueryResult> GetRoomMembersByShowName(string showName)
+    WeChatChatRoomNotice GetChatRoomNotice(string roomUsername)
     IList<WeChatContact> GetChatRoomsByLocalType(int localType)
     IList<WeChatContact> GetChatRoomsByLocalType(ContactLocalType localType)
 
 - GetAllChatRooms: UserName 含 @chatroom，不含已删除。
 - 按显示名查群: 群也可以设备注，必须按 ShowName 规则匹配。
 - GetRoomMembersByShowName: 重名时取第一条群的成员；找不到返回空列表。
+- GetChatRoomNotice: 按群 username 取当前群公告；没有公告、公告已清空或已退群返回 null。返回对象的 EditorWxId 是 username（wxid / 自定义 username / @openim），要显示名再用 GetContact 查；PublishTime 为 unix 秒，0 表示原生库未写。
 - GetChatRoomsByLocalType: 仍先限定为群，再按 LocalType 过滤。优先用枚举 Friend=1、ChatRoom=2；其它数值用 int 重载，且这些数值尚未核实。
 
 ### 朋友圈查询
@@ -878,11 +880,12 @@ availability: vip
 
 本节说明查询时会用到的表和关键字段，不是让调用方直接操作微信原库。同步写入中间表；不要对中间表做业务无关的直接改库，除非你完全清楚后果。Query 仍然只允许 SELECT。
 
-七张表:
+八张表:
 
 - wechat_contact — 通讯录。唯一键 FromWechatWxId + UserName。稳定标识是 UserName，不是旧称里把显示名或其它列当成 wxid。
 - wechat_message — 聊天消息。定位一条消息用 FromWechatWxId + ChatUsername + Shard + LocalId。增量游标用 SortSeq。
 - wechat_chat_room_member — 群成员及群名片。
+- wechat_chat_room_notice — 当前群公告：RoomUsername、Announcement、EditorWxId（最后编辑人，username/wxid 形态）、PublishTime（unix 秒）。一个群最多一行；公告清空或退群会删行。
 - wechat_sns_post — 朋友圈动态，键为 Tid（请按 64 位整数读写）。
 - wechat_sns_like / wechat_sns_comment / wechat_sns_media — 点赞、评论、媒体明细，用 Tid 关联动态。
 
@@ -900,6 +903,8 @@ availability: vip
 - IsSelf、IsBotProcessed（后者由业务自行更新，同步不会覆盖）、Status（具体取值含义尚未逐项核实）
 
 显示名不要在消息表里找，请用 ChatUsername / SenderWxId 去联 wechat_contact。多号筛选永远带 FromWechatWxId；FromWechat 只是当时昵称，可能重名或改名。
+
+群公告查 wechat_chat_room_notice：FromWechatWxId + RoomUsername 定位；Announcement 是正文（原样保留换行/emoji），EditorWxId 已是 username（wxid_ / 自定义 username / @openim），要显示名再联 wechat_contact.UserName。PublishTime 是 unix 秒，0 表示原生库未写。
 
 已核实的部分 LocalType 标签包括文字、图片、语音、名片、视频、动画表情、位置、链接、语音通话、系统、撤回、引用、文件、拍一拍、聊天记录、红包等；未列出的编码 MessageType 可能为「其他」。Content 常见占位: [图片]、[视频]、[语音]、[文件] 文件名、[表情] 等。
 
@@ -1190,7 +1195,7 @@ peers: 逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接�
 - 新好友监听: AddFriendRequestAutoAcceptListener、PauseNewFriendListener、ResumeNewFriendListener、StopNewFriendListener
 - 联系人查询: GetContact、FindContacts、GetAllContacts、GetContactWithShowName、GetContactsWithShowName
 - 消息查询: GetChatMessages、GetRecentChatMessages、GetNewMessages、GetMaxSortSeq、SearchMessages、SearchAllMessages
-- 群查询: GetAllChatRooms、GetChatRoomWithShowName、GetChatRoomsWithShowName、GetRoomMembers、GetRoomMembersByShowName、GetChatRoomsByLocalType（int 与枚举）
+- 群查询: GetAllChatRooms、GetChatRoomWithShowName、GetChatRoomsWithShowName、GetRoomMembers、GetRoomMembersByShowName、GetChatRoomNotice、GetChatRoomsByLocalType（int 与枚举）
 - 朋友圈查询: GetSnsPost、GetSnsPosts、GetSnsPostsByDate、GetSnsPostsByUserName、GetSnsPostsByShowName
 - 通用查询: Query
 

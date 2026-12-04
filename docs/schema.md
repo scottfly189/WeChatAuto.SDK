@@ -8,7 +8,7 @@ HTTP 服务跑起来之后，你不用再去翻微信自己的文件。通讯录
 
 多微信号默认写进同一套库，用 `FromWechatWxId` 区分这条数据属于哪个微信号。默认是本地 SQLite，也可以改成 MySQL 等你自己准备的库。
 
-## 1. 先看全局：一共 7 张表
+## 1. 先看全局：一共 8 张表
 
 可以把它们想成两户人家：一边是聊天，一边是朋友圈。通讯录是公用的「电话本」。
 
@@ -17,6 +17,7 @@ HTTP 服务跑起来之后，你不用再去翻微信自己的文件。通讯录
 | `wechat_contact` | 通讯录：好友、群、公众号等。显示名、备注、头像、地区、来源都在这里 |
 | `wechat_message` | 一条条聊天消息，包括文字、图片、语音、引用等 |
 | `wechat_chat_room_member` | 某个群里有哪些人，以及每个人的群名片 |
+| `wechat_chat_room_notice` | 某个群当前有效的公告正文、最后编辑人（wxid）、发布时间 |
 | `wechat_sns_post` | 一条条朋友圈动态 |
 | `wechat_sns_like` | 某条动态下面的点赞 |
 | `wechat_sns_comment` | 某条动态下面的评论（含回复） |
@@ -29,16 +30,17 @@ wechat_contact  ←  几乎所有显示名都来这里（Remark > Alias > NickNa
        ↑
        │  UserName = 消息里的 ChatUsername / SenderWxId
        │           = 群成员里的 RoomUsername / MemberUsername / Owner / Inviter
+       │           = 群公告里的 RoomUsername / EditorWxId
        │           = 朋友圈里的 UserName 等
        │
-wechat_message          wechat_chat_room_member
+wechat_message          wechat_chat_room_member          wechat_chat_room_notice
 
 wechat_sns_post ── Tid ──┬── wechat_sns_like
                          ├── wechat_sns_comment
                          └── wechat_sns_media
 ```
 
-新手先把这 7 条记住，后面查库会少走很多弯路：
+新手先记住这几条，后面查库会少走很多弯路：
 
 1. **显示名不要在消息表里找。** 表里已经不再保留 `Who` / `Sender` 这类列。用 `ChatUsername` / `SenderWxId` 去联 `wechat_contact.UserName`，显示名按 `Remark` > `Alias` > `NickName` > `UserName` 取。
 2. **多号筛选永远带上 `FromWechatWxId`。** `FromWechat` 只是该账号当时的昵称，可能重名，也可能改名。
@@ -192,6 +194,24 @@ wechat_sns_post ── Tid ──┬── wechat_sns_like
 | `GroupNickname` | 群名片（他在这个群里的称呼）。联系人表没有这个字段，要在本表读 |
 | `Inviter` | 邀请人的 username，可能为空。邀请人显示名请联 `wechat_contact` |
 | `Flag` | 成员标志。具体每一位的含义尚未逐项核实 |
+
+## 4.1 `wechat_chat_room_notice`（群公告）
+
+想知道「这个群现在的公告是什么、是谁最后改的」，看这张表。一个群最多一行，只保留**当前有效**的公告：公告被清空或已经退群时，对应行会被删除。
+
+**唯一键：** `FromWechatWxId + RoomUsername`
+
+| 字段名 | 说明 |
+| --- | --- |
+| `Id` | 中间表自增主键 |
+| `FromWechat` | 这条记录属于哪个微信号（该账号的昵称） |
+| `FromWechatWxId` | 这条记录属于哪个微信号（该账号的 wxid） |
+| `RoomUsername` | 群 id，如 `123@chatroom`。群的显示名请联 `wechat_contact` |
+| `Announcement` | 公告正文，原样保存；保留换行和 emoji，不转 HTML、不裁剪 |
+| `EditorWxId` | 最后编辑人的 username（wxid / 自定义 username / `@openim`）。要显示名请联 `wechat_contact` |
+| `PublishTime` | 公告发布时间，Unix 秒；`0` 表示原生库没有写这个字段 |
+
+公告修改（正文、编辑人、发布时间任一变化）会在下一轮同步时更新本行，不会产生重复行。编辑人已经是 username 形态，不需要再按微信号反查；`@openim` 编辑人通常不在通讯录里，联不到时直接显示 `EditorWxId`。
 
 ## 5. `wechat_sns_post`（朋友圈动态）
 
@@ -407,6 +427,27 @@ WHERE r.FromWechatWxId = :wxid
 ORDER BY is_owner DESC, display_name;
 ```
 
+查某个群的当前公告，带上群名和最后编辑人的显示名：
+
+```sql
+SELECT
+  n.RoomUsername,
+  COALESCE(NULLIF(g.Remark, ''), NULLIF(g.Alias, ''), NULLIF(g.NickName, ''), g.UserName, n.RoomUsername) AS group_name,
+  n.Announcement,
+  n.EditorWxId,
+  COALESCE(NULLIF(e.Remark, ''), NULLIF(e.Alias, ''), NULLIF(e.NickName, ''), e.UserName, n.EditorWxId) AS editor_name,
+  n.PublishTime
+FROM wechat_chat_room_notice n
+LEFT JOIN wechat_contact g
+  ON g.FromWechatWxId = n.FromWechatWxId
+ AND g.UserName = n.RoomUsername
+LEFT JOIN wechat_contact e
+  ON e.FromWechatWxId = n.FromWechatWxId
+ AND e.UserName = n.EditorWxId
+WHERE n.FromWechatWxId = :wxid
+  AND n.RoomUsername = :room;
+```
+
 看一条朋友圈，以及它的媒体、点赞和评论：
 
 ```sql
@@ -439,7 +480,7 @@ WHERE FromWechatWxId = :wxid
 ORDER BY CreateTime;
 ```
 
-先把通讯录和消息跑通，Bot 的主干就立住了。群成员和朋友圈是同一套库里的邻桌，需要时再联过来即可。
+先把通讯录和消息跑通，Bot 的主干就立住了。群成员、群公告和朋友圈是同一套库里的邻桌，需要时再联过来即可。
 
 ---
 
