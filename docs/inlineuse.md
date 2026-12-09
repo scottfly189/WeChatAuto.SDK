@@ -27,11 +27,10 @@
 - **路径说明**：界面操作走 UI Automation；VIP 取消息主路为 Database Read（只读、不 hook、不回写原库）。两条线并存，详见 [两条路径](./versions.md)。
 - **微信状态**：先打开微信并登录，**保持微信窗口为打开（非关闭）状态**，支持多开多个微信。
 
-### 2.2 UI Tree（最关键的前置条件）
+### 2.2 有UI Tree（最关键的前置条件）
 
 SDK 的界面操作通过 Windows UI Automation（FlaUI/UIA3）驱动微信，前提是微信暴露 **UI Tree**。这是内嵌/界面操作路径；VIP 取消息主路见 [两条路径](./versions.md)，两条线并存。
 
-- 如果当前微信没有 UI Tree，SDK 支持**强开 UI Tree**：初始化时设置 `IsForceOpenUITree = true`；
 - 参考 [如果没有 UI Tree 怎么办](https://github.com/scottfly189/WeChatAuto.SDK/issues/3)；
 - 用 `inspect.exe` / `FlaUInspect` 等工具可查看 UI Tree（[工具下载](https://github.com/scottfly189/WeChatAuto.SDK/tree/master/Tools)）。
 
@@ -142,7 +141,7 @@ using Microsoft.Extensions.DependencyInjection;
 // 1. 初始化（内部依赖注入，适用于普通控制台程序）
 var serviceProvider = WeAutomation.Initialize(options =>
 {
-    options.IsForceOpenUITree = true; // 微信未公开 UI Tree 时自动强开；确认已开启可设为 false
+    options.IsForceOpenUITree = true; // 显示UI Tree，仅VIP支持.1
     options.DebugMode = false;        // 生产环境建议关闭（开启会在获得焦点时高亮边框）
 });
 
@@ -295,7 +294,7 @@ app.Run();
 | `AsrMaxSeconds` | `120` | 💎 VIP | 超过这个秒数的音频跳过转写。微信语音通常不到 60 秒，默认值已经够用。 |
 | `SnsMediaDir` | 空 | 💎 VIP | 朋友圈下载媒体的根目录。为空时用 `%LOCALAPPDATA%\WeChatAuto\sns-media`；支持绝对路径和 `%ENV%`。 |
 | `StartupSyncOverlayFactory` | 空 | 💎 VIP | “进入系统”启动同步轮的提示窗口工厂，只在这个启动轮调用，运行期增量不再提示。标了 `[JsonIgnore]`，**不参与 JSON 配置**，要在 `WeAutomation.Initialize` 的配置回调里设置。 |
-| `IsForceOpenUITree` | `true` | 社区 + VIP | 微信没有公开 UI Tree 时，是否强开 UI Tree。默认开启；普通环境建议保持开启，关掉后很多界面操作会找不到控件。它只影响界面自动化，不参与数据库读取。 |
+| `IsForceOpenUITree` | `true` | VIP | 显示UI Tree，仅VIP支持。 |
 | `IsOptimizeMainWindowLayout` | `true` | 社区 + VIP | 启动时是否自动优化微信主窗口布局，默认优化；不想让 SDK 动窗口时可以关掉。 |
 | `MonitorMessageMaxDownInterval` | `8` | 社区 + VIP | UI 自动化消息监听时向下滚动的次数。监听列表多建议 10–30，少建议 5–10，太大会拖慢监听。 |
 | `MonitorNewFriendRequestInterval` | `20` | 社区 + VIP | 好友申请监听的间隔，单位秒。 |
@@ -416,14 +415,12 @@ VSS 不可用或失败时，是否直接以只读方式打开微信源库。
 - 它和 `SnsMediaDir` 不是一回事：`MediaCacheDir` 放聊天消息的媒体，`SnsMediaDir` 放朋友圈下载的媒体。
 - 只有 VIP 的数据库读取 / 媒体同步会用到。
 
-##### `IsForceOpenUITree`（默认 `true`，社区 + VIP）
+##### `IsForceOpenUITree`（默认 `true`, VIP）
 
 微信默认不一定会把 UI Tree 暴露给外部程序；没有 UI Tree，界面自动化就很难找到控件。
 
-- 开启后，SDK 会在启动阶段扫描 `weixin.dll` 里的门控字节并写入，让微信把 UI Tree 暴露出来；这是启动阶段的兼容处理，不参与业务数据读写。
 - 默认是开启的；普通环境建议保持开启。关掉后，很多界面操作会找不到控件，除非你确认当前微信版本本身已经开放了 UI Tree。
-- 它只影响界面自动化，和 `UseDatabaseRead`、数据库读取没有关系；数据库读取不需要强开 UI Tree。
-- 如果企业电脑有杀毒软件、EDR 或强管控，写入 `weixin.dll` 可能被拦截；这时可以和 IT 确认后再决定是否开启，或者只用 VIP 的数据库读取能力。
+- 它只影响界面自动化，和 `UseDatabaseRead`、数据库读取没有关系；。
 
 ---
 

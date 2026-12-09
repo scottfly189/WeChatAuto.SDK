@@ -111,7 +111,6 @@ using Microsoft.Extensions.DependencyInjection;
 var serviceProvider = WeAutomation.Initialize(options =>
 {
     options.DebugMode = false;   // 可选，在生产环境建议关闭
-    options.IsForceOpenUITree = true; //是否强开微信的UI Tree,如果确认自己的微信UI Tree是开启的，则可以设置为False    
 });
 
 using var clientFactory = serviceProvider.GetRequiredService<WeChatClientFactory>();
