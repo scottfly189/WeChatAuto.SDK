@@ -307,7 +307,8 @@ namespace WeChatAuto.Components
                 Window beforeWin = null;
 
                 __GetWechatVersion__(processList);
-                __ForceOpenUITree__(processList, automation);
+                // 社区版没有「强开 UI Tree」实现（仅 VIP 版提供）：这里只做只读探测，微信未开放 UI Tree 时给出提示。
+                __EnsureUITreeAvailable__(processList, automation);
                 foreach (var process in processList)
                 {
                     index++;
@@ -352,31 +353,36 @@ namespace WeChatAuto.Components
         }
 
         /// <summary>
-        /// 如果微信没有公开UI Tree,则强制打开UI Tree
+        /// 社区版不提供「强开 UI Tree」能力（仅 VIP 版提供）。
+        /// <para>当 <c>WeAutomation.Config.IsForceOpenUITree</c> 为 <c>true</c> 时，只对每个微信进程做一次只读探测：
+        /// 已开放 UI Tree 则什么都不做；未开放则抛出 <see cref="WechatNotSupportUITreeException"/>，
+        /// 提示用户按本仓库 Issue 开放 UI Tree，或加入 VIP。</para>
+        /// <para>窗口尚未出现等临时探测失败只记录警告，仍交给后续初始化重试。</para>
         /// </summary>
-        private void __ForceOpenUITree__(List<int> processList, UIA3Automation automation)
+        private void __EnsureUITreeAvailable__(List<int> processList, UIA3Automation automation)
         {
             if (!WeAutomation.Config.IsForceOpenUITree)
                 return;
-            var forceOpen = _serviceProvider.GetRequiredService<ForceOpenUITree>();
+
             foreach (var pid in processList)
             {
                 try
                 {
-                    if (!__CheckUITreeExist(pid, automation))
-                    {
-                        // 此处只负责写入门控字节，真正的 UIA 验证由后续 _InitWechatAutomationFrameworkWithProcessId 完成。
-                        // 扫描 weixin.dll 定位门控字节较慢，期间在屏幕上绘制赛博朋克风格提示框告知用户。
-                        using (CyberOverlay.Show($"正在强开 pid={pid} 的微信 UI Tree 中..."))
-                        {
-                            var result = forceOpen.ForceOpen(pid, checkOnly: false, verifyUia: false);
-                            _logger.Trace($"PID {pid} 强开 UI Tree 成功: {result.State}");
-                        }
-                    }
+                    if (__CheckUITreeExist(pid, automation))
+                        continue;
+
+                    // 社区版没有强开 UI Tree 的实现（仅 VIP 版提供），直接给出可操作的提示，不再写入微信内存。
+                    const string message = "你的微信没有开放UI Tree,请查看本仓库的Issures开放你微信的UI Tree,或者加入VIP";
+                    _logger.Error(message);
+                    throw new WechatNotSupportUITreeException(message);
+                }
+                catch (WechatNotSupportUITreeException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
-                    _logger.Warn($"PID {pid} 强开 UI Tree 失败: {ex.Message}");
+                    _logger.Warn($"PID {pid} 检查 UI Tree 失败: {ex.Message}");
                 }
             }
         }

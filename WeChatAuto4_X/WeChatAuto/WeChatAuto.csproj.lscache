@@ -137,7 +137,6 @@ Utils/
  DpiHelper.cs
  DrawHightlightHelper.cs
  ElementVisibleHelper.cs
- ForceOpenUITree.cs
  ImageHashCacheHelper.cs
  LcsHelper.cs
  MessageCacheHelper.cs
