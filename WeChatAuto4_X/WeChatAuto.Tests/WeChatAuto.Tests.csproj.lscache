@@ -1,4 +1,4 @@
-version=2.3
+version=2.4
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -93,6 +93,19 @@ UiTestFixture.cs
 [frameworkPacks]
 Microsoft.NETCore.App.Ref
 Microsoft.WindowsDesktop.App.Ref
+
+[frameworkAnalyzerReferences]
+interceptorsNamespaces=Microsoft.Extensions.Validation.Generated
+frameworkPacks=Microsoft.NETCore.App.Ref;Microsoft.WindowsDesktop.App.Ref
+Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
+Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.CodeFixes.CSharp.dll
+Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.CSharp.dll
+Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
 
 [metadataReferences]
 ../
