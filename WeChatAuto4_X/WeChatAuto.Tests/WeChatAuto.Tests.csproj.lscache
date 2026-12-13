@@ -18,6 +18,7 @@ AssemblyName=WeChatAuto.Tests
 BaseIntermediateOutputPath=obj/
 BaseOutputPath=bin/
 DebugSymbols=true
+EnableHotReloadInRuntimeConfigDevFile=true
 HotReloadBrowserToolsEnabled=false
 IntermediateOutputPath=obj/Debug/net10.0-windows/
 IsTestProject=true
@@ -101,7 +102,6 @@ Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
 Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
 Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
 Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
-Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
 Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
 Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.CodeFixes.CSharp.dll
 Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.CSharp.dll
@@ -185,9 +185,12 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  system.clientmodel/1.0.0/lib/net6.0/System.ClientModel.dll
  system.directoryservices.protocols/8.0.0/lib/net8.0/System.DirectoryServices.Protocols.dll
  system.identitymodel.tokens.jwt/6.35.0/lib/net6.0/System.IdentityModel.Tokens.Jwt.dll
+ system.io.pipelines/11.0.1/lib/net10.0/System.IO.Pipelines.dll
  system.management/8.0.0/lib/net8.0/System.Management.dll
  system.memory.data/1.0.2/lib/netstandard2.0/System.Memory.Data.dll
  system.numerics.tensors/9.0.0/lib/net9.0/System.Numerics.Tensors.dll
+ system.text.encodings.web/11.0.1/lib/net10.0/System.Text.Encodings.Web.dll
+ system.text.json/11.0.1/lib/net10.0/System.Text.Json.dll
  xunit.abstractions/2.0.3/lib/netstandard2.0/xunit.abstractions.dll
  xunit.assert/2.9.3/lib/net6.0/xunit.assert.dll
  xunit.extensibility.core/2.9.3/lib/netstandard1.1/xunit.core.dll
@@ -203,6 +206,7 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
   MessagePack.SourceGenerator.dll
  microsoft.extensions.logging.abstractions/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
  microsoft.extensions.options/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
+ system.text.json/11.0.1/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll
  xunit.analyzers/1.18.0/analyzers/dotnet/cs/
   xunit.analyzers.dll
   xunit.analyzers.fixes.dll

@@ -17,7 +17,7 @@ namespace WeChatAuto.Utils
         //消息列表弹出的下载菜单xpath
         public static string MessagePopupMenu_Download = "/Window[@Name='Weixin']/MenuItem[@Name='下载'][@ClassName='mmui::XMenuView'] | /Window[@Name='Weixin']/MenuItem[@Name='下载'][@ClassName='mmui::XMenu']";
         //主窗口消息列表的 聊天记录 按钮
-        public static string MessageChatHistory = "/Group/Custom/Group/Group/Group/Custom/Custom/Custom/Group/Custom/Custom/Group/Group/Group/Group/Group/Group/Group/Group/Group/Group/Group/Group/Button[@Name='聊天记录'][@ClassName='mmui::XButton']";
+        public static string MessageChatHistory = "/Group/Custom/Group/Group/Group/Custom/Custom/Custom/Group/Custom/Custom/Group/Group/Group/Group/Group/Group/Group/Group/Group/Group/Group/Group/Button[@Name='聊天记录' or @Name='聊天記錄' or @Name='Chat History'][@ClassName='mmui::XButton']";
         //搜索
         public static string Search_Bar_Edit = "/Group/Custom/Group/Group/Group/Custom/Custom/Group/Group/Group/Group/Custom/Group/Edit[@Name='搜索'] | /Group/Custom/Group/Group/Group/Custom/Custom/Group/Group/Group/Group/Group/Edit[@Name='搜索']";
         public static string Search_Bar_PopupMenu = "/Window[@Name='Weixin']/Group/Group/List[@AutomationId='search_list'] | /Window[@Name='Weixin']/Group/List[@AutomationId='search_list']";
@@ -42,6 +42,19 @@ namespace WeChatAuto.Utils
         public static string Sns_Toolbar_path = "/Group/Group/Group/ToolBar[@AutomationId='sns_window_tool_bar'][@ClassName='mmui::SNSWindowToolBar']";
 
         public static string Sns_Refresh_button = "/Group/Group[1]/Group/ToolBar/Button[@Name='刷新'][@ClassName='mmui::XTabBarItem']";
+        /// <summary>
+        /// 历史聊天窗口 - 弹出窗口 - 搜索框
+        /// </summary>
+        public static string History_Subwin_search = "/Group/Group/Group/Group/Edit[@ClassName='mmui::XValidatorTextEdit'][@Name='搜索' or @Name='搜尋' or @Name='Search']";
+        /// <summary>
+        /// 历史聊天窗口 - 弹出窗口 - 内容区
+        /// </summary>
+        public static string History_Subwin_Content = "/Group/Group/Group/Group/List[@AutomationId='search_message_list'][@Name='聊天记录' or @Name='聊天記錄' or @Name='Chat History']";
+        /// <summary>
+        /// 历史聊天窗口 - 弹出窗口 - 定位菜单
+        /// </summary>
+        public static string History_Subwin_MenuItem = "/Window[@Name='Weixin'][@ClassName='mmui::XMenu']/MenuItem[@Name='定位到聊天位置' or @Name='定位到聊天位置' or @Name='Find in Chat'][@ClassName='mmui::XMenuView']";
+
 
     }
 }

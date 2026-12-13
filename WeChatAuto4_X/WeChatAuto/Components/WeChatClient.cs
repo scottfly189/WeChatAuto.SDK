@@ -745,6 +745,20 @@ namespace WeChatAuto.Components
         public async Task<List<ChatSimpleMessage>> GetChatHistory(string who, DateTime date = default) => await ChatContent.GetChatHistory(who, date);
 
         /// <summary>
+        /// 在历史聊天记录中定位消息
+        /// 规则如下：
+        /// 如果在历史聊天记录中命中消息的情况：
+        /// 1. 仅命中一条历史消息，则会直接点击进去，从而微信会自动定位在这条记录;
+        /// 2. 如果超1+条历史消息命中，则会停止在历史记录查询中，待人工选择历史消息定位;
+        /// </summary>
+        /// <param name="who">待定位/查询的好友/群(cantalk为true的会话),可以为空，如果为空，则为微信当前焦点会话</param>
+        /// <param name="message">待定位/命中的消息,不能为空！</param>
+        /// <param name="dateTime">发送时间，可选</param>
+        /// <returns>不返回任务值，仅进行UIA操作</returns>
+        public async Task LocationChatHistory(string who, string message, DateTime dateTime = default) => await ChatContent.LocationChatHistory(who, message, dateTime);
+
+
+        /// <summary>
         /// 获取一段时间的(开始时间与结束时间)聊天历史记录
         /// 适用于历史消息比较多，分段获取的场景
         /// </summary>

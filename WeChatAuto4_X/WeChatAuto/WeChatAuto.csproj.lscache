@@ -17,6 +17,7 @@ AssemblyName=WeChatAuto
 BaseIntermediateOutputPath=obj/
 BaseOutputPath=bin/
 DebugSymbols=true
+EnableHotReloadInRuntimeConfigDevFile=true
 HotReloadBrowserToolsEnabled=false
 Optimize=false
 OutputType=Library
@@ -163,6 +164,13 @@ Utils/
 <NETSDK>/Sdks/Microsoft.NET.Sdk/analyzers/
  Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
  Microsoft.CodeAnalysis.NetAnalyzers.dll
+<NUGET>/
+ messagepackanalyzer/3.1.12/analyzers/roslyn4.3/cs/
+  MessagePack.Analyzers.CodeFixes.dll
+  MessagePack.SourceGenerator.dll
+ microsoft.extensions.logging.abstractions/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
+ microsoft.extensions.options/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
+ system.text.json/11.0.1/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll
 
 [sdkAnalyzerConfigPolicy]
 Microsoft.NET.Sdk/analyzers
@@ -230,7 +238,7 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  interop.uiautomationclient/10.19041.0/lib/netcoreapp3.0/Interop.UIAutomationClient.dll
  messagepack.annotations/3.1.12/lib/netstandard2.0/MessagePack.Annotations.dll
  messagepack/3.1.12/lib/netstandard2.1/MessagePack.dll
- microsoft.bcl.asyncinterfaces/10.0.10/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
+ microsoft.bcl.asyncinterfaces/11.0.1/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.bcl.cryptography/9.0.21/lib/netstandard2.0/Microsoft.Bcl.Cryptography.dll
  microsoft.data.sqlclient/5.2.2/ref/net6.0/Microsoft.Data.SqlClient.dll
  microsoft.data.sqlite.core/10.0.11/lib/netstandard2.0/Microsoft.Data.Sqlite.dll
@@ -288,25 +296,16 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  system.drawing.common/9.0.0/lib/netstandard2.0/System.Drawing.Common.dll
  system.formats.asn1/9.0.21/lib/netstandard2.0/System.Formats.Asn1.dll
  system.identitymodel.tokens.jwt/6.35.0/lib/net6.0/System.IdentityModel.Tokens.Jwt.dll
- system.io.pipelines/10.0.10/lib/netstandard2.0/System.IO.Pipelines.dll
+ system.io.pipelines/11.0.1/lib/netstandard2.0/System.IO.Pipelines.dll
  system.management/8.0.0/lib/net6.0/System.Management.dll
  system.memory.data/1.0.2/lib/netstandard2.0/System.Memory.Data.dll
  system.security.cryptography.pkcs/9.0.21/lib/netstandard2.1/System.Security.Cryptography.Pkcs.dll
  system.security.cryptography.protecteddata/8.0.0/lib/net6.0/System.Security.Cryptography.ProtectedData.dll
  system.security.permissions/8.0.0/lib/net6.0/System.Security.Permissions.dll
- system.text.encodings.web/10.0.10/lib/netstandard2.0/System.Text.Encodings.Web.dll
- system.text.json/10.0.10/lib/netstandard2.0/System.Text.Json.dll
+ system.text.encodings.web/11.0.1/lib/netstandard2.0/System.Text.Encodings.Web.dll
+ system.text.json/11.0.1/lib/netstandard2.0/System.Text.Json.dll
  system.threading.channels/9.0.10/lib/netstandard2.1/System.Threading.Channels.dll
  system.windows.extensions/8.0.0/lib/net6.0/System.Windows.Extensions.dll
-
-[analyzerReferences]
-<NUGET>/
- messagepackanalyzer/3.1.12/analyzers/roslyn4.3/cs/
-  MessagePack.Analyzers.CodeFixes.dll
-  MessagePack.SourceGenerator.dll
- microsoft.extensions.logging.abstractions/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
- microsoft.extensions.options/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
- system.text.json/10.0.10/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll
 
 [analyzerConfigFiles]
 obj/Debug/net6.0-windows7.0/WeChatAuto.GeneratedMSBuildEditorConfig.editorconfig
@@ -370,7 +369,7 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  interop.uiautomationclient/10.19041.0/lib/netcoreapp3.0/Interop.UIAutomationClient.dll
  messagepack.annotations/3.1.12/lib/netstandard2.0/MessagePack.Annotations.dll
  messagepack/3.1.12/lib/netstandard2.1/MessagePack.dll
- microsoft.bcl.asyncinterfaces/10.0.10/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
+ microsoft.bcl.asyncinterfaces/11.0.1/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.bcl.cryptography/9.0.21/lib/netstandard2.0/Microsoft.Bcl.Cryptography.dll
  microsoft.data.sqlclient/5.2.2/ref/net6.0/Microsoft.Data.SqlClient.dll
  microsoft.data.sqlite.core/10.0.11/lib/netstandard2.0/Microsoft.Data.Sqlite.dll
@@ -429,25 +428,16 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  system.drawing.common/9.0.0/lib/netstandard2.0/System.Drawing.Common.dll
  system.formats.asn1/9.0.21/lib/netstandard2.0/System.Formats.Asn1.dll
  system.identitymodel.tokens.jwt/6.35.0/lib/net6.0/System.IdentityModel.Tokens.Jwt.dll
- system.io.pipelines/10.0.10/lib/netstandard2.0/System.IO.Pipelines.dll
+ system.io.pipelines/11.0.1/lib/netstandard2.0/System.IO.Pipelines.dll
  system.management/8.0.0/lib/net7.0/System.Management.dll
  system.memory.data/1.0.2/lib/netstandard2.0/System.Memory.Data.dll
  system.security.cryptography.pkcs/9.0.21/lib/netstandard2.1/System.Security.Cryptography.Pkcs.dll
  system.security.cryptography.protecteddata/8.0.0/lib/net7.0/System.Security.Cryptography.ProtectedData.dll
  system.security.permissions/8.0.0/lib/net7.0/System.Security.Permissions.dll
- system.text.encodings.web/10.0.10/lib/netstandard2.0/System.Text.Encodings.Web.dll
- system.text.json/10.0.10/lib/netstandard2.0/System.Text.Json.dll
+ system.text.encodings.web/11.0.1/lib/netstandard2.0/System.Text.Encodings.Web.dll
+ system.text.json/11.0.1/lib/netstandard2.0/System.Text.Json.dll
  system.threading.channels/9.0.10/lib/netstandard2.1/System.Threading.Channels.dll
  system.windows.extensions/8.0.0/lib/net7.0/System.Windows.Extensions.dll
-
-[analyzerReferences]
-<NUGET>/
- messagepackanalyzer/3.1.12/analyzers/roslyn4.3/cs/
-  MessagePack.Analyzers.CodeFixes.dll
-  MessagePack.SourceGenerator.dll
- microsoft.extensions.logging.abstractions/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
- microsoft.extensions.options/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
- system.text.json/10.0.10/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll
 
 [analyzerConfigFiles]
 obj/Debug/net7.0-windows/WeChatAuto.GeneratedMSBuildEditorConfig.editorconfig
@@ -512,7 +502,7 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  interop.uiautomationclient/10.19041.0/lib/netcoreapp3.0/Interop.UIAutomationClient.dll
  messagepack.annotations/3.1.12/lib/netstandard2.0/MessagePack.Annotations.dll
  messagepack/3.1.12/lib/net8.0/MessagePack.dll
- microsoft.bcl.asyncinterfaces/1.1.1/ref/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
+ microsoft.bcl.asyncinterfaces/11.0.1/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.bcl.cryptography/9.0.21/lib/net8.0/Microsoft.Bcl.Cryptography.dll
  microsoft.data.sqlclient/5.2.2/ref/net8.0/Microsoft.Data.SqlClient.dll
  microsoft.data.sqlite.core/10.0.11/lib/net8.0/Microsoft.Data.Sqlite.dll
@@ -571,23 +561,14 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
   System.Private.Windows.Core.dll
  system.formats.asn1/9.0.21/lib/net8.0/System.Formats.Asn1.dll
  system.identitymodel.tokens.jwt/6.35.0/lib/net6.0/System.IdentityModel.Tokens.Jwt.dll
- system.io.pipelines/10.0.10/lib/net8.0/System.IO.Pipelines.dll
+ system.io.pipelines/11.0.1/lib/netstandard2.0/System.IO.Pipelines.dll
  system.management/8.0.0/lib/net8.0/System.Management.dll
  system.memory.data/1.0.2/lib/netstandard2.0/System.Memory.Data.dll
  system.numerics.tensors/9.0.0/lib/net8.0/System.Numerics.Tensors.dll
  system.security.cryptography.pkcs/9.0.21/lib/net8.0/System.Security.Cryptography.Pkcs.dll
- system.text.encodings.web/10.0.10/lib/net8.0/System.Text.Encodings.Web.dll
- system.text.json/10.0.10/lib/net8.0/System.Text.Json.dll
+ system.text.encodings.web/11.0.1/lib/netstandard2.0/System.Text.Encodings.Web.dll
+ system.text.json/11.0.1/lib/netstandard2.0/System.Text.Json.dll
  system.threading.channels/9.0.10/lib/net8.0/System.Threading.Channels.dll
-
-[analyzerReferences]
-<NUGET>/
- messagepackanalyzer/3.1.12/analyzers/roslyn4.3/cs/
-  MessagePack.Analyzers.CodeFixes.dll
-  MessagePack.SourceGenerator.dll
- microsoft.extensions.logging.abstractions/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
- microsoft.extensions.options/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
- system.text.json/10.0.10/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll
 
 [analyzerConfigFiles]
 obj/Debug/net8.0-windows/WeChatAuto.GeneratedMSBuildEditorConfig.editorconfig
@@ -656,7 +637,7 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  interop.uiautomationclient/10.19041.0/lib/netcoreapp3.0/Interop.UIAutomationClient.dll
  messagepack.annotations/3.1.12/lib/netstandard2.0/MessagePack.Annotations.dll
  messagepack/3.1.12/lib/net9.0/MessagePack.dll
- microsoft.bcl.asyncinterfaces/1.1.1/ref/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
+ microsoft.bcl.asyncinterfaces/11.0.1/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.data.sqlclient/5.2.2/ref/net8.0/Microsoft.Data.SqlClient.dll
  microsoft.data.sqlite.core/10.0.11/lib/net8.0/Microsoft.Data.Sqlite.dll
  microsoft.extensions.configuration.abstractions/10.0.10/lib/net9.0/Microsoft.Extensions.Configuration.Abstractions.dll
@@ -709,22 +690,12 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  system.diagnostics.diagnosticsource/10.0.10/lib/net9.0/System.Diagnostics.DiagnosticSource.dll
  system.directoryservices.protocols/8.0.0/lib/net8.0/System.DirectoryServices.Protocols.dll
  system.identitymodel.tokens.jwt/6.35.0/lib/net6.0/System.IdentityModel.Tokens.Jwt.dll
- system.io.pipelines/10.0.10/lib/net9.0/System.IO.Pipelines.dll
+ system.io.pipelines/11.0.1/lib/netstandard2.0/System.IO.Pipelines.dll
  system.management/8.0.0/lib/net8.0/System.Management.dll
  system.memory.data/1.0.2/lib/netstandard2.0/System.Memory.Data.dll
  system.numerics.tensors/9.0.0/lib/net9.0/System.Numerics.Tensors.dll
- system.security.cryptography.pkcs/9.0.21/lib/net9.0/System.Security.Cryptography.Pkcs.dll
- system.text.encodings.web/10.0.10/lib/net9.0/System.Text.Encodings.Web.dll
- system.text.json/10.0.10/lib/net9.0/System.Text.Json.dll
-
-[analyzerReferences]
-<NUGET>/
- messagepackanalyzer/3.1.12/analyzers/roslyn4.3/cs/
-  MessagePack.Analyzers.CodeFixes.dll
-  MessagePack.SourceGenerator.dll
- microsoft.extensions.logging.abstractions/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
- microsoft.extensions.options/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
- system.text.json/10.0.10/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll
+ system.text.encodings.web/11.0.1/lib/netstandard2.0/System.Text.Encodings.Web.dll
+ system.text.json/11.0.1/lib/netstandard2.0/System.Text.Json.dll
 
 [analyzerConfigFiles]
 obj/Debug/net9.0-windows/WeChatAuto.GeneratedMSBuildEditorConfig.editorconfig
@@ -775,7 +746,6 @@ Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
 Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
 Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
 Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
-Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
 Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
 Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.CodeFixes.CSharp.dll
 Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.CSharp.dll
@@ -847,17 +817,12 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  system.clientmodel/1.0.0/lib/net6.0/System.ClientModel.dll
  system.directoryservices.protocols/8.0.0/lib/net8.0/System.DirectoryServices.Protocols.dll
  system.identitymodel.tokens.jwt/6.35.0/lib/net6.0/System.IdentityModel.Tokens.Jwt.dll
+ system.io.pipelines/11.0.1/lib/net10.0/System.IO.Pipelines.dll
  system.management/8.0.0/lib/net8.0/System.Management.dll
  system.memory.data/1.0.2/lib/netstandard2.0/System.Memory.Data.dll
  system.numerics.tensors/9.0.0/lib/net9.0/System.Numerics.Tensors.dll
-
-[analyzerReferences]
-<NUGET>/
- messagepackanalyzer/3.1.12/analyzers/roslyn4.3/cs/
-  MessagePack.Analyzers.CodeFixes.dll
-  MessagePack.SourceGenerator.dll
- microsoft.extensions.logging.abstractions/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
- microsoft.extensions.options/10.0.10/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
+ system.text.encodings.web/11.0.1/lib/net10.0/System.Text.Encodings.Web.dll
+ system.text.json/11.0.1/lib/net10.0/System.Text.Json.dll
 
 [analyzerConfigFiles]
 obj/Debug/net10.0-windows/WeChatAuto.GeneratedMSBuildEditorConfig.editorconfig

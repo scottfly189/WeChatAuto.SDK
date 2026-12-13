@@ -87,6 +87,195 @@ namespace WeChatAuto.Components
         }
 
         /// <summary>
+        /// 在历史聊天记录中定位消息
+        /// 规则如下：
+        /// 如果在历史聊天记录中命中消息的情况：
+        /// 1. 仅命中一条历史消息，则会直接点击进去，从而微信会自动定位在这条记录;
+        /// 2. 如果超1+条历史消息命中，则会停止在历史记录查询中，待人工选择历史消息定位;
+        /// </summary>
+        /// <param name="who">待定位/查询的好友/群(cantalk为true的会话),,可以为空，如果为空，则为微信当前焦点会话</param>
+        /// <param name="message">待定位/命中的消息,不能为空！</param>
+        /// <param name="dateTime">发送时间，可选</param>
+        /// <returns>不返回任务值，仅进行UIA操作</returns>
+        public async Task LocationChatHistory(string who, string message, DateTime dateTime = default)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+                return;
+            if (string.IsNullOrWhiteSpace(who))
+            {
+                var chatInfo = await _Client.ChatContent.ChatHeader.GetTitle();
+                if (!chatInfo.CanTalk())
+                {
+                    return;
+                }
+            }
+            else
+            {
+                var result = await _Client.SearchFriend(who);
+                //如果没有找到，则退出.
+                if (!result)
+                    return;
+                var chatInfo = await _Client.ChatContent.ChatHeader.GetTitle();
+                if (!chatInfo.CanTalk())
+                {
+                    return;
+                }
+            }
+            await WeChatInvoker.Call(LocationChatHistoryCore, who, message, dateTime);
+        }
+
+        internal void LocationChatHistoryCore(UIA3Automation automation, string who, string message, DateTime dateTime = default)
+        {
+            Window win = _GetHistoryExistWin(automation, who);
+            if (win == null)
+            {
+                //重新打开历史聊天窗口
+                win = _ReOpenHistoryWin(automation, who);
+            }
+            if (win == null)
+                return;
+            _SearchMessage(message, win, dateTime);
+        }
+        /// <summary>
+        /// 首先检查聊天窗口是否打开,如果没有打开，则打开，如果是其他的非本会话的历史窗口，则关闭;
+        /// </summary>
+        private Window _GetHistoryExistWin(UIA3Automation automation, string who)
+        {
+            Window win = null;
+            var desktop = automation.GetDesktop();
+            var children = desktop.FindAllChildren(x => x.ByClassName("mmui::SearchMsgUniqueChatWindow").And(x.ByProcessId(_Client.MainWindow.Properties.ProcessId)));
+            foreach (var subWin in children)
+            {
+                var input = subWin.Name.Trim();
+                var match = Regex.Match(input, "[\"「]([^\"」]+)[\"」]");
+                string title = match.Success ? match.Groups[1].Value : null;
+                if (title.Trim().Equals(who.Trim()))
+                {
+                    win = subWin.AsWindow();
+                }
+                else
+                {
+                    win.Close();
+                    RandomWait.Wait(100, 500);
+                }
+            }
+
+
+            return win;
+        }
+
+        private Window _ReOpenHistoryWin(UIA3Automation automation, string who)
+        {
+            var path = UITreeGlobal.MessageChatHistory;
+
+            var retryButton = Retry.WhileNull(() => this._Client.MainWindow.FindFirstByXPath(path), TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(200));
+            if (!retryButton.Success)
+                return null;
+            var button = retryButton.Result.AsButton();
+            this._Client.MainWindow.Focus();
+            button.Click();
+            RandomWait.Wait(100, 500);
+            //查找窗口.
+            var desktop = automation.GetDesktop();
+            var children = desktop.FindAllChildren(x => x.ByClassName("mmui::SearchMsgUniqueChatWindow").And(x.ByProcessId(_Client.MainWindow.Properties.ProcessId)));
+            foreach (var subWin in children)
+            {
+                var input = subWin.Name.Trim();
+                var match = Regex.Match(input, "[\"「]([^\"」]+)[\"」]");
+                string title = match.Success ? match.Groups[1].Value : null;
+                if (title.Trim().Equals(who.Trim()))
+                {
+                    return subWin.AsWindow();
+                }
+            }
+
+            return null;
+        }
+
+        private void _SearchMessage(string message, Window win, DateTime dateTime = default)
+        {
+            this._Client.MoveWinToMainCenter(win);
+            win.Focus();
+            var path = UITreeGlobal.History_Subwin_search;
+            var textRetry = Retry.WhileNull(() => win.FindFirstByXPath(path), TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(200));
+            if (!textRetry.Success)
+                return;
+            var searchText = textRetry.Result.AsTextBox();
+            searchText.Text = message;
+            RandomWait.Wait(600, 1200);
+            path = UITreeGlobal.History_Subwin_Content;
+            var listRetry = Retry.WhileNull(() => win.FindFirstByXPath(path), TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(200));
+            if (!listRetry.Success)
+                return;
+            var list = listRetry.Result.AsListBox();
+            var items = list.Items;
+            if (items.Count() == 0)
+            {
+                win.Close();
+            }
+            if (items.Count() == 1)
+            {
+                _NavigateSingleItem(items[0], list, win);
+            }
+            else
+            {
+                _NavigateItems(items, list, win, message, dateTime);
+            }
+        }
+
+        private void _NavigateItems(ListBoxItem[] items, ListBox list, Window subWin, string message, DateTime dateTime = default)
+        {
+            if (dateTime == default)
+                return;
+            ListBoxItem item = _FindItemCore(items, message, dateTime);
+            if (item == null)
+                return;
+            _NavigateSingleItem(item, list, subWin);
+        }
+
+        private ListBoxItem _FindItemCore(ListBoxItem[] items, string message, DateTime dateTime)
+        {
+            ListBoxItem item = null;
+            //先测试简中与繁中
+            var testText = $"{message} {dateTime.ToString("M月dd日 HH:mm")}";
+            item = items.AsEnumerable().FirstOrDefault(x => x.Name.Trim().Equals(testText.Trim()));
+            if (item != null)
+                return item;
+            //再测试英文
+            testText = $"{message} {dateTime.ToString("M/d HH:mm")}";
+            item = items.AsEnumerable().FirstOrDefault(x => x.Name.Trim().Equals(testText.Trim()));
+            return item;
+        }
+
+        /// <summary>
+        /// 由于唯一一项，所以点击进去!
+        /// </summary>
+        private void _NavigateSingleItem(ListBoxItem chatItem, ListBox list, Window subWin)
+        {
+            var dpi = DpiHelper.GetScaleForWindow(_Client.MainWindow.Properties.NativeWindowHandle);
+            var initOffsetX = (int)(WeAutomation.Config.HistoryMessageOffset_X * dpi + chatItem.BoundingRectangle.X);
+            var initOffsetY = (int)(WeAutomation.Config.HistoryMessageOffset_Y * dpi) + chatItem.BoundingRectangle.Y;
+
+            if (initOffsetY >= list.BoundingRectangle.Y + list.BoundingRectangle.Height)  //超出点击范围，直接放弃点击，不滚动
+                return;
+
+            var point = new Point(initOffsetX, initOffsetY);
+            Mouse.Position = point;
+            RandomWait.Wait(100, 400);
+
+            Mouse.RightClick();  //得到完整的UI Tree列表
+            RandomWait.Wait(100, 300);
+            var path = UITreeGlobal.History_Subwin_MenuItem;
+            var menuItemRetry = Retry.WhileNull(() => subWin.FindFirstByXPath(path), TimeSpan.FromSeconds(2), TimeSpan.FromMilliseconds(200));
+
+            if (menuItemRetry.Success)
+            {
+                menuItemRetry.Result.Click();
+                subWin.Close();
+            }
+        }
+
+        /// <summary>
         /// 根据日期获取聊天历史
         /// </summary>
         /// <param name="who">微信名称，可以是好友/群聊的微信名称</param>
