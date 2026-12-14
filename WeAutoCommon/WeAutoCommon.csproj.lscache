@@ -17,6 +17,7 @@ AssemblyName=WeAutoCommon
 BaseIntermediateOutputPath=obj/
 BaseOutputPath=bin/
 DebugSymbols=true
+EnableHotReloadInRuntimeConfigDevFile=true
 HotReloadBrowserToolsEnabled=false
 Optimize=false
 OutputType=Library
@@ -502,7 +503,6 @@ Microsoft.WindowsDesktop.App.Ref/System.Windows.Forms.Analyzers.dll
  system.identitymodel.tokens.jwt/6.35.0/lib/net6.0/System.IdentityModel.Tokens.Jwt.dll
  system.management/8.0.0/lib/net8.0/System.Management.dll
  system.memory.data/1.0.2/lib/netstandard2.0/System.Memory.Data.dll
- system.security.cryptography.pkcs/9.0.21/lib/net9.0/System.Security.Cryptography.Pkcs.dll
 
 [analyzerConfigFiles]
 obj/Debug/net9.0-windows/WeAutoCommon.GeneratedMSBuildEditorConfig.editorconfig

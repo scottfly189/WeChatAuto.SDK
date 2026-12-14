@@ -108,6 +108,7 @@ namespace WeChatAuto.Components
                 {
                     return;
                 }
+                who = chatInfo.Title;
             }
             else
             {
@@ -149,13 +150,13 @@ namespace WeChatAuto.Components
                 var input = subWin.Name.Trim();
                 var match = Regex.Match(input, "[\"「]([^\"」]+)[\"」]");
                 string title = match.Success ? match.Groups[1].Value : null;
-                if (title.Trim().Equals(who.Trim()))
+                if (title != null && title.Trim().Equals(who.Trim()))
                 {
                     win = subWin.AsWindow();
                 }
                 else
                 {
-                    win.Close();
+                    subWin.AsWindow().Close();
                     RandomWait.Wait(100, 500);
                 }
             }
@@ -183,7 +184,7 @@ namespace WeChatAuto.Components
                 var input = subWin.Name.Trim();
                 var match = Regex.Match(input, "[\"「]([^\"」]+)[\"」]");
                 string title = match.Success ? match.Groups[1].Value : null;
-                if (title.Trim().Equals(who.Trim()))
+                if (title != null && title.Trim().Equals(who.Trim()))
                 {
                     return subWin.AsWindow();
                 }
