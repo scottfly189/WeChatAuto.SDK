@@ -68,6 +68,19 @@ WeAutomation.Initialize(builder.Services, options =>
 
 ![剪切板](./images/clipboard.png)
 
+## ❓ 存储根目录正确，但提示找不到 `db_storage` / `wxid_*` 账号目录，或提示没有解析到自身 wxid？
+
+回答：先确认配置的是**存储根目录**（例如 `D:\xwechat_files`），不要填成某个账号目录。
+
+微信 4.x 的账号目录名是 `<contact.username>_<4位后缀>`，不是 `<微信号(alias)>_<后缀>`。普通账号的 username 是 `wxid_...`，但老账号/特殊账号的 username 可能是非 `wxid_` 的字符串，例如目录 `legacy-user_c6ed` 对应的 username 是 `legacy-user`。这是正常情况，不要按 `wxid_` 前缀手工筛选账号目录。
+
+- 目录发现应看子目录下有没有 `db_storage`，不要先按名字正则过滤；
+- 目录前缀是账号 `username`，不要把它当微信号或昵称；
+- 自身 username 需要从 `contact.db` 唯一确认；同名有歧义时 SDK 会选择不使用，避免写错账号；
+- 普通 `wxid_*` 账号路径不受本次修复影响。
+
+完整过程和踩坑见：[账号目录解析与老账号兼容修复记录](./account-directory-resolution.md)。
+
 ## ❓ 怎么给 AI 用
 
 - 把 [https://scottfly189.github.io/WeChatAuto.SDK/llms-full.txt](https://scottfly189.github.io/WeChatAuto.SDK/llms-full.txt)喂给大模型;

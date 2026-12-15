@@ -344,6 +344,7 @@ app.Run();
 - 多个微信要填成同一个路径，微信自己也是这么设计的；不要一个号填一个路径。
 - 如果你明确知道路径，也可以手动填；填了并且目录存在时，以你填的为准，同时会顺手写回缓存。
 - 只有 `UseDatabaseRead=true` 时这项才有意义。
+- **不要填成某个账号目录**（如 `...\xwechat_files\legacy-user_c6ed`）。微信 4.x 的账号目录前缀可能是非 `wxid_` 的老账号 username，SDK 会按根目录结构发现账号，再从 `contact.db` 确认自身 username。排查说明见 [账号目录解析与老账号兼容修复记录](./account-directory-resolution.md)。
 
 ##### `DbTppe`（默认 `Sqlite`，💎 VIP）
 
