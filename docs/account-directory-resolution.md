@@ -200,6 +200,7 @@ WeChatAuto4_X/Diagnostics/WeChatAccountProbe
 | 完整 SDK 公共 API | 增加 `TryGetOwnerWxId` / `TryGetOwnerWxIdWithDiagnostics`；`BuildAccountInfo` 对无法识别的名字不再直接抛异常，而是返回 `NameRecognized=false`，供上层选择如何报错 |
 | 诊断探针 | 独立项目，不参与 SDK 主程序运行；社区版不包含该探针 |
 | 打包 | 探针不在 WeChatAuto 的项目引用链中，不影响 SDK NuGet 包内容 |
+| HTTP WebAPI 控制器 | 不需要改代码。控制器不直接解析账号目录；SSE 的 `wxid` 字段会使用修复后的 `UserName`（老账号可能是非 `wxid_` 的 username），`clientId` 路由仍按昵称 / 微信号匹配 |
 
 ---
 

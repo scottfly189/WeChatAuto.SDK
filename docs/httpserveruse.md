@@ -725,6 +725,8 @@ X-API-Key: <App.json 的 Http.ApiKey，为空则不校验>
 
 字段名沿用全局的 snake_case 约定（与其它接口一致）。
 
+> **关于事件里的 `wxid`：** 它取的是账号的 `UserName`（通常是 `wxid_...`）。老账号的 `contact.username` 可能不是 `wxid_` 开头（例如含 `-` 的用户名），这时事件里的 `wxid` 就是这个 username，而不是 `/api/v1/clients` 返回的 `wx_id`（后者当前是界面上显示的微信号 Alias）。使用 `client_sessions` 白名单或把事件写入业务表时，请让账号键使用同一个来源，避免用微信号和 username 混做关联键。
+
 ## 4. 白名单
 
 `whitelist` 参数决定"哪些会话的消息会被推出来"：
