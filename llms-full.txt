@@ -1,8 +1,8 @@
 # WeChatAuto.SDK — llms-full.txt
 
-生成日期: 2026-11-23（Asia/Shanghai）
+生成日期: 2026-12-18（Asia/Shanghai）
 文档性质: 给大模型一次生吞的完整接口说明
-核对水位: 社区仓 scottfly189/WeChatAuto.SDK master @ bcfc04f；VIP 仓 alexzhao189/wechatautosdk main @ cc77ac5
+核对水位: 社区仓 scottfly189/WeChatAuto.SDK master @ 06ae3366；VIP 仓 alexzhao189/wechatautosdk main @ 618f4a51
 
 ================================================================================
 生吞说明（请先读完再调用任何接口）
@@ -92,6 +92,7 @@ WeChatAuto.SDK 运行在本机已登录的 Windows 微信桌面客户端上，�
 - 操作系统: Windows 10 或更高的 Windows 桌面系统。不支持在 Linux / macOS 上直接驱动微信窗口。
 - .NET 目标框架（内嵌方式）: net6.0-windows / net7.0-windows / net8.0-windows / net9.0-windows / net10.0-windows 任选其一。
 - 微信: 本机已打开并登录，窗口保持打开（非关闭）状态。支持同一台电脑多个已登录的微信窗口。
+- 微信界面语言: VIP 同时支持简体中文、繁体中文、英文界面的微信，界面自动化会按这三种语言识别导航栏、按钮、菜单等界面文案；调用方式不变，SwitchNavigation 等仍传原来的中文枚举名。社区版目前只按简体中文界面适配。当前微信是哪种界面语言，VIP 可用 GetWechatLanguage 判断。
 - 界面操作前提: 微信需暴露 UI Tree。初始化默认 IsForceOpenUITree = true，可在未公开 UI Tree 时尝试强开。仍失败时请用 inspect.exe / FlaUInspect 检查，参见社区仓 issue #3。
 - HTTP 方式: HTTP 服务必须与待自动化的微信装在同一台 Windows 电脑上。
 
@@ -208,7 +209,7 @@ curl -X POST http://127.0.0.1:5000/api/v1/clients/<clientId>/messages/send \
 - 窗口与导航: Max/Restore/Pinned/UnPinned/Focus、打开关闭窗口与子窗口、SwitchNavigation、ClickNotifyIcon
 - 会话: 会话标题与可见列表、SearchFriend、LocateConversation、Up/Down、免打扰、置顶
 - 发送（按显示名 who）: 文本/文件/表情/语音文件/TTS、语音或视频通话、发送后关窗
-- 聊天历史（UIA）: GetChatHistory、拍一拍、引用
+- 聊天历史（UIA）: GetChatHistory、LocationChatHistory（在历史聊天记录中定位消息）、拍一拍、引用
 - 好友与通讯录（UIA）: 添加好友、通过当前待处理申请（一次过，不启动持续监听）、移除好友、好友缓存
 - 群（UIA）: 自有群成员增删、建群改名、群昵称/备注/公告、退群、外部群邀请、群内加好友
 - 消息监听与轮询（UIA）: 开放式监听、弹窗式监听、群系统消息监听、暂停恢复、监听中增删对象、PullMessages
@@ -231,7 +232,12 @@ VIP 能力目录
 - 新好友申请持续监听并自动通过（可按关键词、备注后缀、标签）
 - 自动读取微信存储位置（GetWeChatStorageRootByAutomation；配置里 WeChatStorageRoot 也可留空）
 - 热同步对外配置: VSS 优先，失败则 live 直读；首轮仅文字；本地语音转写（默认关）等
-- HTTP: /database/**、按 wxid 发送、转发、声音复刻、朋友圈写、自动通过监听、storage-root
+- 微信支付零钱收付查询: 零钱流水、单条、某天收款与汇总、收付汇总（需 PayEnabled = true）
+- HTTP: /database/**、按 wxid 发送（含 *-nowait）、转发、声音复刻、朋友圈写、自动通过监听、storage-root、零钱收付 /pay/**
+
+VIP 另有（界面自动化，社区版目前没有）:
+- 同时支持简体中文、繁体中文、英文界面的微信
+- 判断当前微信界面语言: GetWechatLanguage（返回 WeChatLanguage）
 
 完整方法名见各节与文末「仅 VIP 接口」总表。
 
@@ -368,7 +374,7 @@ availability: vip
 - ConnectionString = "Data Source=wechat.db" — 中间库连接字符串
 - FirstRunDays = 30 — 账号首次同步历史窗口天数。0 表示首轮不回补历史，只同步启动后的新数据；负数按 0 处理
 - SnsFirstRunDays = 0 — 朋友圈首次同步回看天数。注意：消息的 FirstRunDays=0 表示不回补；朋友圈的 0 或负数表示全量回补。只影响中间表还没有该账号朋友圈水位的首次同步
-- HotSyncVssSource = true — 用卷快照作为热同步只读源（默认开）。开启后不再整库拷贝。需要相应系统权限；失败时若 HotSyncLiveSource 为 true 则回退 live，否则报错
+- HotSyncVssSource = true — 用卷快照作为热同步只读源（默认开）。开启后不再整库拷贝。需要相应系统权限；失败时若 HotSyncLiveSource 为 true 则回退 live，否则报错。复用旧快照的轮次（不到最小间隔 / 其它账号正占用 / 新建快照失败）读不到刚写入的数据：热同步不会把它记成已同步，会在能新建快照后自动重试（消息晚几秒进中间库，不会丢）
 - HotSyncLiveSource = true — VSS 不可用或失败时，是否只读打开微信源库。优先级低于 VSS；两者都开时先 VSS 再 live。一般不要两个都关
 - HotSyncVssMinIntervalSeconds = 2.0 — 两次新建快照的最小间隔（秒）；源库无变化时不新建
 - HotSyncFirstRunTextOnly = false — 首轮仅同步文字。开启后首轮图片/文件/视频只写占位符，不做路径解析或媒体落地；增量轮次恢复正常媒体处理。语音不受此项控制，而由 AsrIncludeFirstRound 等决定
@@ -377,6 +383,18 @@ availability: vip
 - MediaCacheDir = "" — 消息媒体缓存根目录；空则使用本机用户本地应用数据下的 WeChatAuto 媒体缓存目录。可用绝对路径或 %ENV%
 - SnsMediaDir = "" — 朋友圈下载媒体根目录；空则使用本机用户本地应用数据下的 WeChatAuto 朋友圈媒体目录
 - StartupSyncOverlayFactory — 可选。启动同步轮的提示窗口工厂，在 Initialize 配置回调里设置；运行期增量轮不再调用
+
+### 仅 VIP：微信支付零钱收付
+
+适用范围: VIP
+availability: vip
+
+- PayEnabled = false — 是否同步微信支付「零钱」收付到中间表 wechat_pay_record。依赖 UseDatabaseRead = true。只记录真正经过微信零钱的收/付：个人收款码到账、零钱支付、零钱转账/红包、退款到零钱；银行卡、经营账户、零钱通、信用卡、提现、充值、支付分等不记录
+- PayFirstRunDays = 30 — 零钱首次同步回补天数；0 表示只同步启动后的新记录
+- PayStoreRawXml = false — 是否在 wechat_pay_record.RawXml 保存原始 XML。支付数据敏感，默认不存
+- PayAccounts — 指定零钱收款服务号 username 列表；为空时自动发现「微信支付」和「微信收款助手」
+
+HTTP 服务端界面在启用 Database Read 时会一并打开 PayEnabled；内嵌 SDK 使用时须自行设置。
 
 ### 仅 VIP：本地语音转写（ASR）
 
@@ -419,7 +437,7 @@ availability: vip
 
     public string UserName
 
-本微信真实 wxid，可作中间表 FromWechatWxId。
+本微信账号在微信数据库中的 username，可作中间表 FromWechatWxId。通常是 wxid_... 开头；老账号或特殊账号的 username 可能不是 wxid_ 开头（例如含 - 的字符串），SDK 会从账号数据中解析出这个 username。名字叫 wxid，但不要假设它一定以 wxid_ 开头，也不要把它和界面上显示的微信号 Alias 混用。
 
 ### GetWechatVersion / GetOwerInfo / SaveOwnerAvator
 
@@ -431,6 +449,34 @@ availability: both
     Task SaveOwnerAvator(string path)
 
 GetOwerInfo 方法名按源码拼写即为 GetOwerInfo（不是 Owner 的正确拼写）。返回本微信头像路径、wxid、昵称等信息。
+
+### GetWechatLanguage（当前微信界面语言）
+
+适用范围: VIP
+availability: vip
+
+    WeChatLanguage GetWechatLanguage()
+
+返回本微信的界面语言。枚举 WeChatAuto.Models.WeChatLanguage:
+
+- Unknown = 0 — 无法判断
+- SimplifiedChinese = 1 — 简体中文
+- TraditionalChinese = 2 — 繁体中文
+- English = 3 — 英文
+
+说明:
+
+- 依据本微信相关的 WeChatAppEx.exe 进程命令行参数 --lang 判断，比较忽略大小写：zh-CN 为简体中文，zh-TW 为繁体中文，en 为英文。
+- 优先看该微信下的 WeChatAppEx.exe 主进程；主进程没有可用的 --lang 时才参考其子进程，此时 en-US 也视为英文。
+- 没有打开 WeChatAppEx.exe 进程时，默认返回 SimplifiedChinese，不返回 Unknown。
+- WeChatAppEx.exe 已打开，但读不到 --lang、值无法识别，或用于判断的多个 --lang 不一致时，返回 Unknown。
+- SDK 启动日志会在微信版本号之后记录一行「当前微信界面语言」。
+- 这是只读判断，不会切换微信语言。WeChatConfig 里的 Language.CurrentLanguage 是另一项配置，与本方法无关。
+
+```csharp
+# 适用范围: VIP
+WeChatLanguage lang = client.GetWechatLanguage();
+```
 
 ================================================================================
 窗口、导航与任务栏
@@ -588,7 +634,19 @@ availability: both
     Task<bool> ReferencedMessage(string who, string message, int prevScrollNumber = 30)
     Task<bool> ReferencedLastMessage()
 
+在历史聊天记录中定位消息:
+
+    Task LocationChatHistory(string who, string message, DateTime dateTime = default)
+
 说明: 这是在聊天窗口里滚动抓取的 UIA 历史，不是 VIP 中间表查询。大量历史或稳定增量请用后文 Database Read。prevScrollNumber 默认 30，找不到时向前滚动的上限。
+
+LocationChatHistory 打开该会话的「聊天记录」窗口并搜索 message，只做界面定位，没有返回值:
+
+- who 是显示名，可为空；为空时用微信当前焦点会话。who 搜不到、或会话不可聊天时直接返回，不做定位。
+- message 不能为空；为空时直接返回。
+- 搜索只命中一条时，直接点进去，微信会定位到这条记录。
+- 命中多条时，若传了 dateTime，会按「消息 + 时间」匹配其中一条并点进去（时间按简体/繁体的「M月dd日 HH:mm」或英文的「M/d HH:mm」格式比对）；没传 dateTime、或按时间也匹配不到时，停在历史记录搜索结果上，留给人工选择。
+- 没有命中时关闭历史记录窗口。
 
 ================================================================================
 好友与通讯录（UIA）
@@ -872,6 +930,59 @@ var rows = client.Query(
 ```
 
 ================================================================================
+微信支付零钱收付查询
+================================================================================
+
+适用范围: VIP
+availability: vip
+
+前置: UseDatabaseRead = true，且 PayEnabled = true（默认 false，不开则不会同步零钱记录）。只查中间表 wechat_pay_record，不读微信原库。查询都针对当前微信号。
+
+口径: 只记录真正经过微信零钱的收/付，包括个人收款码到账、零钱支付、零钱转账/红包、退款到零钱。银行卡、经营账户、零钱通、信用卡、提现、充值、支付分等不在其中。失败或待支付的记录不进表。
+
+    IReadOnlyList<WeChatPayRecord> GetPayRecords(PayRecordQuery query = null)
+    WeChatPayRecord GetPayRecord(string id)
+    IReadOnlyList<WeChatPayRecord> GetPayReceipts(DateTime? day = null)
+    WeChatPayReceiptSummary GetPayReceiptSummary(DateTime? day = null)
+    WeChatPaySummary GetPaySummary(PaySummaryQuery query = null)
+    long GetPayMaxSortSeq()
+
+- GetPayRecords: 零钱收付流水，按 SortSeq 排序。query 为空时取最近 100 条（新到旧）。
+- GetPayRecord: 按 transaction_id、server_id 或 DedupKey 取一条；找不到返回 null；id 为空抛 ArgumentException。
+- GetPayReceipts: 某一天的零钱收款（只含 Direction = in，不含付款），按时间从旧到新；day 为空取今天，按本地时区的自然日。
+- GetPayReceiptSummary: 某一天的零钱收款汇总（只含收款）；day 为空取今天。
+- GetPaySummary: 零钱收付汇总。默认今天；可用 PaySummaryQuery.Day 指定某天，或用 From/To 指定区间（From 含、To 不含）。To 不大于 From 时抛 ArgumentOutOfRangeException。
+- GetPayMaxSortSeq: 本账号零钱记录当前最大 SortSeq；没有记录时返回 0。
+
+PayRecordQuery 字段: From（含）、To（不含）、Direction、Category、Status、AfterSortSeq、Count（默认 100，限制在 1..500）、Ascending（默认 false，新到旧）。
+
+PaySummaryQuery 字段: Day、From、To、Direction、Category。
+
+WeChatPayRecord 常用字段:
+
+- Direction: in 收款 / out 付款
+- Category: personal_qr / payment / refund / other
+- Status: success / refunded / unknown
+- AmountFen: 金额（分），始终为正，方向看 Direction
+- Title、CounterpartyName（个人收款码到账为空）、Remark、TransactionId（个人收款码到账/收款助手通知为空）
+- DailySeq、DailyTotalFen: 「今日第 N 笔收款」「今日共计」，仅个人收款码到账有值
+- SortSeq: 增量游标；MsgCreateTime: 业务时间（unix 秒）
+- PayUsername: 收款服务号 username；DedupKey: 业务去重键
+- NeedsReview: 账户或金额识别不确定时为 true，便于人工复核
+- RawXml: 默认不存，PayStoreRawXml = true 时写入
+
+汇总口径: WeChatPaySummary 的 In 含退款，Refund 是 In 的子集，Net = In - Out，SalesIn = In - Refund；另有 ByCategory 按类别分桶。WeChatPayReceiptSummary 给出 Count、TotalAmount / TotalAmountFen、RefundAmount / RefundAmountFen、SalesAmount 和 ByCategory。
+
+没有推送或监听：需要持续获取新记录时，用 GetPayMaxSortSeq 记下当前游标，再用 GetPayRecords（AfterSortSeq + Ascending = true）轮询。
+
+```csharp
+# 适用范围: VIP
+long cursor = client.GetPayMaxSortSeq();
+var rows = client.GetPayRecords(new PayRecordQuery { AfterSortSeq = cursor, Ascending = true });
+var today = client.GetPayReceiptSummary();
+```
+
+================================================================================
 中间表摘要（仅 VIP）
 ================================================================================
 
@@ -880,7 +991,7 @@ availability: vip
 
 本节说明查询时会用到的表和关键字段，不是让调用方直接操作微信原库。同步写入中间表；不要对中间表做业务无关的直接改库，除非你完全清楚后果。Query 仍然只允许 SELECT。
 
-八张表:
+八张表（另有零钱收付表 wechat_pay_record，见「微信支付零钱收付查询」）:
 
 - wechat_contact — 通讯录。唯一键 FromWechatWxId + UserName。稳定标识是 UserName，不是旧称里把显示名或其它列当成 wxid。
 - wechat_message — 聊天消息。定位一条消息用 FromWechatWxId + ChatUsername + Shard + LocalId。增量游标用 SortSeq。
@@ -888,6 +999,7 @@ availability: vip
 - wechat_chat_room_notice — 当前群公告：RoomUsername、Announcement、EditorWxId（最后编辑人，username/wxid 形态）、PublishTime（unix 秒）。一个群最多一行；公告清空或退群会删行。
 - wechat_sns_post — 朋友圈动态，键为 Tid（请按 64 位整数读写）。
 - wechat_sns_like / wechat_sns_comment / wechat_sns_media — 点赞、评论、媒体明细，用 Tid 关联动态。
+- wechat_pay_record — 微信支付零钱收付流水（PayEnabled = true 时同步）。业务键 FromWechatWxId + DedupKey。
 
 联系人常用列: FromWechatWxId、UserName、NickName、Alias、Remark、LocalType、地区与标签、Gender、来源等。列表官方查询会排除已删除行（DeleteFlag）。
 
@@ -921,7 +1033,7 @@ HTTP WebAPI
 
 HTTP 服务与微信必须在同一台 Windows 电脑。体验包或 VIP 服务端会按服务配置启用 Database Read，把数据写入 App.json 里配置的中间库（默认 SQLite）。改库类型或连接后需重启；在界面里改库时，重启可能先迁移旧库数据。
 
-下列为当前公开 swagger（OpenAPI 3.0.4，117 个操作，112 条路径）核对到的接口。社区自行构建且未含 VIP 实现时，标 VIP 的路径不可用。
+下列为按当前 VIP 服务端控制器核对到的接口（128 个操作）。社区自行构建且未含 VIP 实现时，标 VIP 的路径不可用。
 
 ### Clients（7）
 
@@ -1000,9 +1112,9 @@ availability: both
 
 group_name 可空表示当前焦点群（有状态）。
 
-### Messages（29）
+### Messages（34）
 
-适用范围: 普通发送、历史、拍一拍、引用、轮询为 社区+VIP；按 wxid 发送、转发、声音复刻为 VIP。
+适用范围: 普通发送、历史、拍一拍、引用、轮询为 社区+VIP；按 wxid 发送（含 -nowait）、转发、声音复刻为 VIP。
 
 社区+VIP:
 
@@ -1035,11 +1147,18 @@ group_name 可空表示当前焦点群（有状态）。
     POST /api/v1/clients/{clientId}/messages/send-emoji-by-wxid
     POST /api/v1/clients/{clientId}/messages/send-voice-message-by-wxid
     POST /api/v1/clients/{clientId}/messages/send-voice-message-tts-by-wxid
+    POST /api/v1/clients/{clientId}/messages/send-by-wxid-nowait
+    POST /api/v1/clients/{clientId}/messages/send-file-by-wxid-nowait
+    POST /api/v1/clients/{clientId}/messages/send-emoji-by-wxid-nowait
+    POST /api/v1/clients/{clientId}/messages/send-voice-message-by-wxid-nowait
+    POST /api/v1/clients/{clientId}/messages/send-voice-message-tts-by-wxid-nowait
     POST /api/v1/clients/{clientId}/messages/forward-multiple
     POST /api/v1/clients/{clientId}/messages/forward-single
     POST /api/v1/clients/{clientId}/messages/clone-voice
 
 按 wxid 发送的 HTTP 响应为 {"success": true/false}（与 SDK 的 bool 返回一致）。forward-single 的 message 与 chat_simple_message 二选一。
+
+*-nowait 与对应的 *-by-wxid 请求体相同，区别是不等待中间表出现自己发出的新行，界面动作一提交就返回。success 为 true 只代表「已提交」，不代表送达；界面操作静默失败（例如同名联系人点错人）也会返回 true。需要可靠回执时用不带 -nowait 的端点，或发送后自行查 /database/messages 的 SortSeq。
 
 ```bash
 # 适用范围: VIP
@@ -1125,6 +1244,27 @@ availability: vip
     POST /api/v1/clients/{clientId}/database/query
     请求体为 SQL 字符串（字段名以 Swagger 为准）。只允许 SELECT（含 WITH ... SELECT），不会自动追加当前微信号条件。
 
+### Pay 零钱收付（6）
+
+适用范围: VIP
+availability: vip
+
+    GET /api/v1/clients/{clientId}/pay/records?direction=&category=&status=&from=&to=&after_sort_seq=&count=100&order=desc
+    GET /api/v1/clients/{clientId}/pay/records/latest?count=20
+    GET /api/v1/clients/{clientId}/pay/records/{id}
+    GET /api/v1/clients/{clientId}/pay/receipts?day=
+    GET /api/v1/clients/{clientId}/pay/receipts/summary?day=
+    GET /api/v1/clients/{clientId}/pay/summary?day=&from=&to=&direction=&category=
+
+- 对应 SDK 的零钱收付查询，需 UseDatabaseRead = true 且 PayEnabled = true。未启用 Database Read 时返回 409。
+- records: direction 为 in / out；category 为 personal_qr / payment / refund / other；status 为 success / refunded / unknown；from 含、to 不含；count 为 1..500；order 为 asc（增量拉取）或 desc（最新优先，默认）。
+- records/latest: 最近 N 条，新到旧，count 默认 20。
+- records/{id}: 按 transaction_id / server_id / DedupKey 取一条，找不到返回 404。
+- receipts 与 receipts/summary: 某一天的零钱收款及汇总，只含收款；day 为 yyyy-MM-dd，不传取今天。
+- summary: 零钱收付汇总，默认今天；可传 day 或 from/to。
+- 响应字段为 snake_case，金额同时给元（amount）和分（amount_fen）；server_id 用字符串，避免 64 位精度丢失。
+- 没有推送：轮询 records 时把上次最大的 sort_seq 作为下一次 after_sort_seq。
+
 ### Stream（1）
 
 适用范围: VIP
@@ -1143,6 +1283,8 @@ peers: 逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接�
 
 推送只是门铃，不是数据源：断线重连后要用 hello 里的 max_sort_seq 对比本地 cursor，缺口用 GET /database/messages/new?afterSortSeq= 补拉。权威数据始终以中间表为准。
 
+事件里的 wxid 取的是账号的 UserName，通常是 wxid_...；老账号的 username 可能不是 wxid_ 开头，这时事件里的 wxid 就是这个 username，不等于 /api/v1/clients 返回的 wx_id（后者是界面上显示的微信号 Alias）。用 client_sessions 白名单或把事件写入业务表时，账号键要取同一个来源。
+
 多语言官方客户端位于仓库 HttpSupport/Client 下，由 OpenAPI 生成；生成约定以该目录说明为准。调用前仍须核对适用范围。
 
 ================================================================================
@@ -1160,6 +1302,8 @@ peers: 逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接�
 - 首轮仅文字默认关；本地 ASR 默认关，默认只在增量轮次转写。
 - Query 不能写库，也不自动加 FromWechatWxId。
 - 按 wxid 发送依赖中间表已有该联系人及非空显示名。
+- VIP 同时支持简体中文、繁体中文、英文界面的微信；社区版目前只按简体中文界面适配。
+- 零钱收付只记录经过微信零钱的收/付，且需要 PayEnabled = true。
 - MCP 文档仍在完成中，不能当作已交付接口。
 - community_allin.rar 是限时 VIP 体验包。
 
@@ -1189,11 +1333,13 @@ peers: 逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接�
 - 配置: UseDatabaseRead 及一切热同步、中间库、ASR、朋友圈媒体下载、存储根目录相关项（见 WeChatConfig「仅 VIP」）
 - 属性: UserName
 - 存储位置: GetWeChatStorageRootByAutomation
-- 按 UserName 发送: SendMessageByWxid、SendFileByWxid、SendEmojiByWxid、SendVoiceMessageByWxid、SendVoiceMessageWithTTSByWxid
+- 按 UserName 发送: SendMessageByWxid、SendFileByWxid、SendEmojiByWxid、SendVoiceMessageByWxid、SendVoiceMessageWithTTSByWxid，以及对应的 *ByWxidNoWait
+- 界面语言判断: GetWechatLanguage（WeChatLanguage）
 - 转发: ForwardMultipleMessage、ForwardSingleMessage（两个重载）
 - 朋友圈写: OpenMoments、CloseMoments、AddMoments、RemoveMoments
 - 声音复刻: CloneVoice
 - 新好友监听: AddFriendRequestAutoAcceptListener、PauseNewFriendListener、ResumeNewFriendListener、StopNewFriendListener
+- 零钱收付: GetPayRecords、GetPayRecord、GetPayReceipts、GetPayReceiptSummary、GetPaySummary、GetPayMaxSortSeq
 - 联系人查询: GetContact、FindContacts、GetAllContacts、GetContactWithShowName、GetContactsWithShowName
 - 消息查询: GetChatMessages、GetRecentChatMessages、GetNewMessages、GetMaxSortSeq、SearchMessages、SearchAllMessages
 - 群查询: GetAllChatRooms、GetChatRoomWithShowName、GetChatRoomsWithShowName、GetRoomMembers、GetRoomMembersByShowName、GetChatRoomNotice、GetChatRoomsByLocalType（int 与枚举）
@@ -1204,16 +1350,15 @@ HTTP（路径前缀均为 /api/v1/clients/{clientId}）:
 
 - GET /storage-root
 - POST /friends/auto-accept/start|pause|resume|stop
-- POST /messages/send-by-wxid
-- POST /messages/send-file-by-wxid
-- POST /messages/send-emoji-by-wxid
-- POST /messages/send-voice-message-by-wxid
-- POST /messages/send-voice-message-tts-by-wxid
+- POST /messages/send-by-wxid（以及 send-file / send-emoji / send-voice-message / send-voice-message-tts 各自的 -by-wxid）
+- POST /messages/*-by-wxid-nowait（5 个）
 - POST /messages/forward-multiple
 - POST /messages/forward-single
 - POST /messages/clone-voice
 - POST /moments/open|close|add|remove
 - 全部 GET/POST /database/** （23 个 Database 操作）
+- GET /pay/records、/pay/records/latest、/pay/records/{id}、/pay/receipts、/pay/receipts/summary、/pay/summary
+- GET /api/v1/stream/messages
 
 文档与支持:
 
