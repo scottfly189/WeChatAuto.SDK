@@ -63,6 +63,7 @@ namespace WeChatAuto.Utils
         private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_SHOWWINDOW = 0x0040;
         private const uint SWP_NOZORDER = 0x0004;
+        private const uint SWP_NOACTIVATE = 0x0010;
 
         // 临时把当前线程切到 per-monitor 感知，用于按物理像素换算托盘图标坐标
         private static readonly IntPtr DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = new IntPtr(-4);
@@ -443,6 +444,22 @@ namespace WeChatAuto.Utils
             if (hwnd == IntPtr.Zero) return 0;
             GetWindowThreadProcessId(hwnd, out uint pid);
             return pid;
+        }
+
+        /// <summary>
+        /// 只调整主窗口 z-order：临时置顶再取消置顶，让窗口排到其它普通窗口之上，但不抢前台、不激活。
+        /// 用于多账号初始化前把所有微信主窗统一抬到最上面；不依赖 SetForegroundWindow 的前台权限。
+        /// 窗口未显示或最小化时返回 false，应先由 <see cref="BringUp"/> 恢复。
+        /// </summary>
+        public static bool RaiseMainWindowToTop(int pid)
+        {
+            var hwnd = FindMainHwnd(pid);
+            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return false;
+            if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return false;
+            uint flags = SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW | SWP_NOACTIVATE;
+            bool top = SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, flags);
+            bool normal = SetWindowPos(hwnd, HWND_firstTop, 0, 0, 0, 0, flags);
+            return top && normal;
         }
 
         /// <summary>

@@ -294,6 +294,23 @@ namespace WeChatAuto.Components
                 WeChatAction.BringUp(process.Id);
                 RandomWait.Wait(100, 300);
             }
+
+            // 第二遍：所有账号都唤出后，再统一把每个主窗口抬到 z-order 顶部。
+            // 第一遍 BringUp 依赖抢前台，第二个账号可能因前台权限/时序没被抬上来；
+            // 这里用不激活的 SetWindowPos 只调整 z-order，确保多账号窗口全部排在其它程序之前。
+            foreach (var pid in result)
+            {
+                if (!WeChatAction.RaiseMainWindowToTop(pid))
+                {
+                    WeChatAction.BringUp(pid);
+                    RandomWait.Wait(100, 200);
+                    if (!WeChatAction.RaiseMainWindowToTop(pid))
+                    {
+                        _logger.Warn($"把微信主窗口抬到最上层失败：pid={pid}（窗口可能未显示或已最小化）");
+                    }
+                }
+                RandomWait.Wait(50, 100);
+            }
             return result;
         }
 
