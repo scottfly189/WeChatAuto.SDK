@@ -525,8 +525,8 @@ namespace WeChatAuto.Components
                 // 【键鼠守卫范围】点头像 → 等头像浮窗出现 → UIA 读取 wxid/昵称/头像 → 关闭头像浮窗。
                 // 守卫线程持有 BlockInput 直到 finally 关闭浮窗之后才释放：这一整段 UIA 操作都不受操作人键鼠影响，
                 // 不会点偏，也不会让头像浮窗被操作人点掉；自动化的鼠标点击通过 RunInput 投递到守卫线程执行。
-                // UIA 查找/读取仍留在当前 UI 线程（SDK 单 UIA 线程约束）。全程最长 15 秒，超时由守卫线程强制解除。
-                using var inputGuard = HumanInputGuard.Begin(TimeSpan.FromSeconds(15));
+                // UIA 查找/读取仍留在当前 UI 线程（SDK 单 UIA 线程约束）。全程最长 20 秒，超时由守卫线程强制解除。
+                using var inputGuard = HumanInputGuard.Begin(TimeSpan.FromSeconds(20));
                 if (!inputGuard.IsBlocked)
                 {
                     _logger.Warn($"pid={processID} 键鼠输入屏蔽未生效（BlockInput 返回失败）。请确认 SDK 以管理员身份运行且处于交互式桌面；继续执行。");
@@ -534,7 +534,6 @@ namespace WeChatAuto.Components
                 try
                 {
                     RandomWait.Wait(300, 600);
-                    OwerInfo info = new OwerInfo();
                     //点头像前强前置，目标用已找到的 mmui::MainWindow 句柄，不只依赖 Process.MainWindowHandle。
                     var mainHwnd = __FindForegroundTargetHandle(processID, wxTempwindow.Properties.NativeWindowHandle);
                     __EnsureForeground(processID, mainHwnd, "读取昵称前置", ForegroundRetryCount);
@@ -555,58 +554,97 @@ namespace WeChatAuto.Components
                     var topInterval = (int)(WeAutomation.Config.AvatorToWeixinButtonOffsetY * DpiHelper.GetScaleForWindow(wxTempwindow.Properties.NativeWindowHandle));
                     var point2 = new Point(point1.X, point1.Y - topInterval);
                     // P2: 点击前核对前台是否为目标主窗（或其子窗/弹出窗），不是就强前置并有限重试；仍不是就不点。
-                    if (!__EnsureForeground(processID, mainHwnd, "点头像前校验", ForegroundRetryCount))
+                    // 弹窗读取失败时最多重试一次：重试前先关闭可能残留的头像浮窗并重新前置主窗口。
+                    const int AvatarClickAttempts = 2;
+                    for (int clickAttempt = 1; clickAttempt <= AvatarClickAttempts; clickAttempt++)
                     {
-                        var msg = $"pid={processID} 微信主窗口未能前置到前台，已取消点击头像，避免点到其它窗口。{__DescribeForeground(processID, mainHwnd)}";
-                        _logger.Error(msg);
-                        throw new WxForegroundOrNickNameException(msg);
-                    }
-                    // BlockInput 只放行“调用 BlockInput 的那条线程”自己发出的输入。
-                    // 守卫类的专用线程持有屏蔽并把这次 FlaUI 鼠标点击投递给守卫线程执行；
-                    // UIA 查找/读取仍在当前 UI 线程。本方法刻意不走硬件键鼠模拟器 skm：
-                    // skm 的 HID 输入在系统看来是物理输入，会被 BlockInput 一并屏蔽。
-                    inputGuard.RunInput(() =>
-                    {
-                        Mouse.Position = point2;
-                        Mouse.LeftClick();
-                    });
-                    RandomWait.Wait(300, 800);
-                    var windowResult = Retry.WhileNull<AutomationElement>(() => desktop.FindFirstChild(cf => cf.ByName("Weixin").
-                        And(cf.ByProcessId(wxTempwindow.Properties.ProcessId))),
-                        timeout: TimeSpan.FromSeconds(2), interval: TimeSpan.FromMilliseconds(200));
-                    if (windowResult.Success)
-                    {
-                        var window = windowResult.Result.AsWindow();
-                        window.DrawHighlightExt();
-                        button = window.FindFirstDescendant(cf => cf.ByAutomationId("head_image_v_view.head_view_").And(cf.ByControlType(ControlType.Button))
-                            .And(cf.ByProcessId(wxTempwindow.Properties.ProcessId)));
-                        button?.DrawHighlightExt();
-                        if (button != null)
+                        if (!__EnsureForeground(processID, mainHwnd, $"点头像前校验（第 {clickAttempt}/{AvatarClickAttempts} 次）", ForegroundRetryCount))
                         {
-                            var wxid = button.GetParent().GetParent().FindFirstDescendant(cf => (cf.ByName("微信号：").Or(cf.ByName("WeChat ID: ")).Or(cf.ByName("Weixin ID:")).Or(cf.ByName("微信 ID:"))).And(cf.ByControlType(ControlType.Text)));
-                            if (wxid != null)
+                            var msg = $"pid={processID} 微信主窗口未能前置到前台，已取消点击头像，避免点到其它窗口。{__DescribeForeground(processID, mainHwnd)}";
+                            _logger.Error(msg);
+                            throw new WxForegroundOrNickNameException(msg);
+                        }
+                        try
+                        {
+                            // BlockInput 只放行“调用 BlockInput 的那条线程”自己发出的输入。
+                            // 守卫类的专用线程持有屏蔽并把这次 FlaUI 鼠标点击投递给守卫线程执行；
+                            // 在守卫线程上贴着点击再校验一次前台与命中窗口，避免 UI 线程校验后被其它程序抢焦点/遮挡而点到别的窗口。
+                            // UIA 查找/读取仍在当前 UI 线程。本方法刻意不走硬件键鼠模拟器 skm：
+                            // skm 的 HID 输入在系统看来是物理输入，会被 BlockInput 一并屏蔽。
+                            inputGuard.RunInput(() =>
                             {
-                                wxid.DrawHighlightExt();
-                                wxid = wxid.GetSibling(1);
+                                if (!WeChatAction.IsForegroundOf(mainHwnd))
+                                {
+                                    WeChatAction.ForceForegroundHwnd(mainHwnd);
+                                }
+                                if (!WeChatAction.IsForegroundOf(mainHwnd))
+                                {
+                                    throw new WxForegroundOrNickNameException($"pid={processID} 头像点击前微信主窗口不在前台，已取消点击。{__DescribeForeground(processID, mainHwnd)}");
+                                }
+                                if (!WeChatAction.IsPointOnProcessWindow(point2.X, point2.Y, processID))
+                                {
+                                    throw new WxForegroundOrNickNameException($"pid={processID} 头像点击坐标 ({point2.X},{point2.Y}) 未落在微信窗口上（可能被其它程序遮挡），已取消点击。{__DescribeForeground(processID, mainHwnd)}");
+                                }
+                                Mouse.Position = point2;
+                                Mouse.LeftClick();
+                            });
+                        }
+                        catch (WxForegroundOrNickNameException ex)
+                        {
+                            if (clickAttempt >= AvatarClickAttempts)
+                            {
+                                throw;
+                            }
+                            _logger.Warn($"pid={processID} 第 {clickAttempt}/{AvatarClickAttempts} 次头像点击前校验失败，准备重试：{ex.Message}");
+                            RandomWait.Wait(100, 300);
+                            continue;
+                        }
+                        RandomWait.Wait(300, 800);
+                        var windowResult = Retry.WhileNull<AutomationElement>(() => desktop.FindFirstChild(cf => cf.ByName("Weixin").
+                            And(cf.ByProcessId(wxTempwindow.Properties.ProcessId))),
+                            timeout: TimeSpan.FromSeconds(2), interval: TimeSpan.FromMilliseconds(200));
+                        if (windowResult.Success)
+                        {
+                            var window = windowResult.Result.AsWindow();
+                            window.DrawHighlightExt();
+                            var headButton = window.FindFirstDescendant(cf => cf.ByAutomationId("head_image_v_view.head_view_").And(cf.ByControlType(ControlType.Button))
+                                .And(cf.ByProcessId(wxTempwindow.Properties.ProcessId)));
+                            headButton?.DrawHighlightExt();
+                            if (headButton != null)
+                            {
+                                var wxid = headButton.GetParent().GetParent().FindFirstDescendant(cf => (cf.ByName("微信号：").Or(cf.ByName("WeChat ID: ")).Or(cf.ByName("Weixin ID:")).Or(cf.ByName("微信 ID:"))).And(cf.ByControlType(ControlType.Text)));
                                 if (wxid != null)
                                 {
-                                    info.WxId = wxid.Name.Trim();
-                                    info.NickName = button.Name.Trim();
-                                    var avatorPath = Path.Combine(AppContext.BaseDirectory, "Avator");
-                                    if (!Directory.Exists(avatorPath))
+                                    wxid.DrawHighlightExt();
+                                    wxid = wxid.GetSibling(1);
+                                    if (wxid != null)
                                     {
-                                        Directory.CreateDirectory(avatorPath);
+                                        OwerInfo info = new OwerInfo();
+                                        info.WxId = wxid.Name.Trim();
+                                        info.NickName = headButton.Name.Trim();
+                                        var avatorPath = Path.Combine(AppContext.BaseDirectory, "Avator");
+                                        if (!Directory.Exists(avatorPath))
+                                        {
+                                            Directory.CreateDirectory(avatorPath);
+                                        }
+                                        avatorPath = Path.Combine(avatorPath, $"{info.WxId}.png");
+                                        headButton.CaptureToFile(avatorPath);
+                                        info.AvatorPath = avatorPath;
+                                        RandomWait.Wait(50, 600);
+                                        return (info, wxTempwindow);
                                     }
-                                    avatorPath = Path.Combine(avatorPath, $"{info.WxId}.png");
-                                    button.CaptureToFile(avatorPath);
-                                    info.AvatorPath = avatorPath;
                                 }
                             }
-                            RandomWait.Wait(50, 600);
-                            return (info, wxTempwindow);
+                        }
+                        if (clickAttempt < AvatarClickAttempts)
+                        {
+                            // 浮窗可能已出现但没读到内容，先关掉它再重试。
+                            __CloseAvatarPopup(wxTempwindow);
+                            RandomWait.Wait(100, 300);
+                            _logger.Warn($"pid={processID} 第 {clickAttempt}/{AvatarClickAttempts} 次点击头像后未读取到昵称/微信号，准备重试。{__DescribeForeground(processID, mainHwnd)}");
                         }
                     }
-                    var failMsg = $"pid={processID} 已点击头像，但未能读取昵称/微信号：头像弹窗没有出现，或弹窗里没有头像按钮。可能是点击时窗口不在前台、被遮挡或鼠标被移动，请勿移动鼠标后重试。{__DescribeForeground(processID, __FindForegroundTargetHandle(processID, IntPtr.Zero))}";
+                    var failMsg = $"pid={processID} 已点击头像，但未能读取昵称/微信号：头像弹窗没有出现，或弹窗里没有头像按钮。{__DescribeForeground(processID, __FindForegroundTargetHandle(processID, IntPtr.Zero))}";
                     _logger.Error(failMsg);
                     throw new WxForegroundOrNickNameException(failMsg);
                 }
@@ -627,7 +665,7 @@ namespace WeChatAuto.Components
             }
             catch (TimeoutException ex)
             {
-                var msg = $"pid={processID} 读取昵称/微信号时键鼠屏蔽守卫已超时（15 秒）并自动解除，已取消头像点击：{ex.Message}";
+                var msg = $"pid={processID} 读取昵称/微信号时键鼠屏蔽守卫已超时（20 秒）并自动解除，已取消头像点击：{ex.Message}";
                 _logger.Error(msg);
                 throw new WxForegroundOrNickNameException(msg);
             }

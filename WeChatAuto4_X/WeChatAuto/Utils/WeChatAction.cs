@@ -445,6 +445,18 @@ namespace WeChatAuto.Utils
             return pid;
         }
 
+        /// <summary>
+        /// 指定屏幕坐标是否落在目标进程的窗口（含子窗口）上。
+        /// 头像点击前用于确认坐标没有被其它程序窗口覆盖，避免把点击投到别的进程。
+        /// </summary>
+        public static bool IsPointOnProcessWindow(int x, int y, int pid)
+        {
+            var hwnd = WindowFromPoint(new POINT { X = x, Y = y });
+            if (hwnd == IntPtr.Zero) return false;
+            GetWindowThreadProcessId(hwnd, out uint wpid);
+            return (int)wpid == pid;
+        }
+
         /// <summary>进程的 <see cref="Process.MainWindowHandle"/>，仅用于诊断日志对比；取不到返回 <see cref="IntPtr.Zero"/>。</summary>
         public static IntPtr GetProcessMainWindowHandle(int pid)
         {
