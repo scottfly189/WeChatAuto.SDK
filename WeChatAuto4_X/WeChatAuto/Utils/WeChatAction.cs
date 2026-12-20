@@ -34,6 +34,9 @@ namespace WeChatAuto.Utils
         private const int SC_RESTORE = 0xF120;
         private const int SC_MINIMIZE = 0xF020;
         private const int SC_CLOSE = 0xF060;
+        private const uint GA_ROOT = 2;
+        private const uint GA_ROOTOWNER = 3;
+        private const uint GW_OWNER = 4;
 
         private const uint TB_BUTTONCOUNT = 0x0418;
         private const uint TB_GETBUTTON = 0x0417;
@@ -125,6 +128,12 @@ namespace WeChatAuto.Utils
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
 
         [DllImport("user32.dll")]
         private static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
@@ -421,6 +430,106 @@ namespace WeChatAuto.Utils
                 Console.WriteLine($"PID={pid} HWND=0x{w.Hwnd.ToInt64():X} Vis={w.Visible} Class={w.Class} Title={w.Title}");
             var main = FindMainHwnd(pid);
             Console.WriteLine($"选用主窗 HWND=0x{main.ToInt64():X}");
+        }
+
+        /// <summary>
+        /// 当前前台窗口句柄；没有前台窗口时为 <see cref="IntPtr.Zero"/>。
+        /// </summary>
+        public static IntPtr GetForegroundHwnd() => GetForegroundWindow();
+
+        /// <summary>窗口所属进程号；句柄无效时返回 0。</summary>
+        public static uint GetWindowPid(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero) return 0;
+            GetWindowThreadProcessId(hwnd, out uint pid);
+            return pid;
+        }
+
+        /// <summary>进程的 <see cref="Process.MainWindowHandle"/>，仅用于诊断日志对比；取不到返回 <see cref="IntPtr.Zero"/>。</summary>
+        public static IntPtr GetProcessMainWindowHandle(int pid)
+        {
+            try
+            {
+                using var process = Process.GetProcessById(pid);
+                return process.MainWindowHandle;
+            }
+            catch
+            {
+                return IntPtr.Zero;
+            }
+        }
+
+        public static bool IsHwndVisible(IntPtr hwnd) => hwnd != IntPtr.Zero && IsWindowVisible(hwnd);
+
+        public static bool IsHwndMinimized(IntPtr hwnd) => hwnd != IntPtr.Zero && IsIconic(hwnd);
+
+        /// <summary>
+        /// 前台是否就是目标窗口，或属于目标窗口：
+        /// 前台是目标的子窗口（取根窗口比较）、同一根所有者窗口，或所有者链上能走到目标（同一进程的弹出窗/资料卡等）。
+        /// </summary>
+        public static bool IsForegroundOf(IntPtr target)
+        {
+            if (target == IntPtr.Zero) return false;
+            var fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero) return false;
+            if (fg == target) return true;
+
+            var root = GetAncestor(fg, GA_ROOT);
+            if (root == target) return true;
+
+            var rootOwner = GetAncestor(fg, GA_ROOTOWNER);
+            if (rootOwner == target) return true;
+            if (rootOwner != IntPtr.Zero && GetAncestor(target, GA_ROOTOWNER) == rootOwner) return true;
+
+            var cur = fg;
+            for (int i = 0; i < 16 && cur != IntPtr.Zero; i++)
+            {
+                cur = GetWindow(cur, GW_OWNER);
+                if (cur == target) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 对指定句柄做强前置，逻辑同 <see cref="ForceForeground"/>（附加线程输入、SetForegroundWindow、SwitchToThisWindow、短暂置顶再取消置顶）。
+        /// 与 ForceForeground 的区别：只在窗口不可见或最小化时才恢复，避免把用户最大化的窗口还原成普通大小。
+        /// </summary>
+        /// <returns>前置后前台是否为目标窗口（或其子窗/所属弹出窗）。</returns>
+        public static bool ForceForegroundHwnd(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero || !IsWindow(hwnd))
+                return false;
+
+            if (!IsWindowVisible(hwnd) || IsIconic(hwnd))
+            {
+                SendMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_RESTORE, IntPtr.Zero);
+                ShowWindow(hwnd, SW_RESTORE);
+                ShowWindow(hwnd, SW_SHOW);
+            }
+
+            var fg = GetForegroundWindow();
+            uint fgTid = 0, curTid = GetCurrentThreadId();
+            if (fg != IntPtr.Zero)
+                GetWindowThreadProcessId(fg, out fgTid);
+            uint targetTid;
+            GetWindowThreadProcessId(hwnd, out targetTid);
+
+            if (fgTid != 0 && fgTid != curTid)
+                AttachThreadInput(curTid, fgTid, true);
+            if (targetTid != 0 && targetTid != curTid && targetTid != fgTid)
+                AttachThreadInput(curTid, targetTid, true);
+
+            SetForegroundWindow(hwnd);
+            SwitchToThisWindow(hwnd, true);
+            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+            SetWindowPos(hwnd, HWND_firstTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW); // HWND_NOTOPMOST
+
+            if (targetTid != 0 && targetTid != curTid && targetTid != fgTid)
+                AttachThreadInput(curTid, targetTid, false);
+            if (fgTid != 0 && fgTid != curTid)
+                AttachThreadInput(curTid, fgTid, false);
+
+            return IsForegroundOf(hwnd);
         }
 
         #region 内部
