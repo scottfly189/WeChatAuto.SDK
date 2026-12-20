@@ -249,8 +249,8 @@ namespace WeChatAuto.Components
             var topWindowProcessId = _GetTopWindowProcessIdResult();  //当前微信的processid
             //WindowsInputHelper.ForceEnglishInput((uint)topWindowProcessId.Result);
             RandomWait.Wait(100, 800);
+            // 头像浮窗已在 __GetCurrentWxNickName 内部（键鼠守卫仍生效时）关闭并聚焦主窗口。
             (OwerInfo info, Window window) result = __GetCurrentWxNickName(topWindowProcessId.Result, automation);
-            result.window.Focus();
             var client = new WeChatClient(topWindowProcessId.Result, _serviceProvider, this, result.window, MainActionThreadInvoker, result.info, index, monitorEvent);
             _wxClientList.Add(result.info.NickName, client);
             // 后台增量同步已在独立线程运行；此处只等首轮结束，再初始化下一个号。
@@ -408,8 +408,8 @@ namespace WeChatAuto.Components
             // //关闭输入法,以方便Keyboard.Type函数正确
             // WindowsInputHelper.ForceEnglishInput((uint)processId);
             RandomWait.Wait(100, 400);
+            // 头像浮窗已在 __GetCurrentWxNickName 内部（键鼠守卫仍生效时）关闭并聚焦主窗口。
             (OwerInfo info, Window window) result = __GetCurrentWxNickName(processId, automation);
-            result.window.Focus();
             var client = new WeChatClient(processId, _serviceProvider, this, result.window, MainActionThreadInvoker, result.info, index, monitorEvent);
             _wxClientList.Add(result.info.NickName, client);
             // 后台增量同步已在独立线程运行；此处只等首轮结束，再排窗口、再初始化下一个号。
@@ -514,17 +514,25 @@ namespace WeChatAuto.Components
                 var windowRetry = Retry.WhileNull(() => desktop.FindFirstChild(cf => cf.ByControlType(ControlType.Window).And(cf.ByClassName("mmui::MainWindow")).And(cf.ByProcessId(processID))),
                                      timeout: TimeSpan.FromSeconds(5),
                                      interval: TimeSpan.FromMilliseconds(200));
-                if (windowRetry.Success)
+                if (!windowRetry.Success)
                 {
-                    var wxTempwindow = windowRetry.Result.AsWindow();
-                    // 头像点击到昵称读取完成的这段窗口内屏蔽本机物理键鼠，避免用户移动/点击导致头像弹窗关闭或点偏。
-                    // 守卫由独立线程持有 BlockInput 并自带 10 秒超时兜底；主窗口查找不在此范围，尽量缩短锁定时间。
-                    // 屏蔽未生效（权限不足/输入已被其它线程屏蔽）时只告警，不阻断启动流程。
-                    using var inputGuard = HumanInputGuard.Begin(TimeSpan.FromSeconds(10));
-                    if (!inputGuard.IsBlocked)
-                    {
-                        _logger.Warn($"pid={processID} 键鼠输入屏蔽未生效（BlockInput 返回失败）。请确认 SDK 以管理员身份运行且处于交互式桌面；继续执行。");
-                    }
+                    // 主窗口 mmui::MainWindow 在 UIA 中找不到：仍按原来的 UI Tree 不可用处理。
+                    _logger.Error($"pid={processID} 未找到微信主窗口 mmui::MainWindow，按 UI Tree 不可用处理。");
+                    throw new WechatNotSupportUITreeException($"错误: 腾迅没有公开 processID={processID} 的微信的UI Tree,请参照链接解决：https://github.com/scottfly189/WeChatAuto.SDK/issues/3");
+                }
+
+                var wxTempwindow = windowRetry.Result.AsWindow();
+                // 【键鼠守卫范围】点头像 → 等头像浮窗出现 → UIA 读取 wxid/昵称/头像 → 关闭头像浮窗。
+                // 守卫线程持有 BlockInput 直到 finally 关闭浮窗之后才释放：这一整段 UIA 操作都不受操作人键鼠影响，
+                // 不会点偏，也不会让头像浮窗被操作人点掉；自动化的鼠标点击通过 RunInput 投递到守卫线程执行。
+                // UIA 查找/读取仍留在当前 UI 线程（SDK 单 UIA 线程约束）。全程最长 15 秒，超时由守卫线程强制解除。
+                using var inputGuard = HumanInputGuard.Begin(TimeSpan.FromSeconds(15));
+                if (!inputGuard.IsBlocked)
+                {
+                    _logger.Warn($"pid={processID} 键鼠输入屏蔽未生效（BlockInput 返回失败）。请确认 SDK 以管理员身份运行且处于交互式桌面；继续执行。");
+                }
+                try
+                {
                     RandomWait.Wait(300, 600);
                     OwerInfo info = new OwerInfo();
                     //点头像前强前置，目标用已找到的 mmui::MainWindow 句柄，不只依赖 Process.MainWindowHandle。
@@ -598,17 +606,15 @@ namespace WeChatAuto.Components
                             return (info, wxTempwindow);
                         }
                     }
+                    var failMsg = $"pid={processID} 已点击头像，但未能读取昵称/微信号：头像弹窗没有出现，或弹窗里没有头像按钮。可能是点击时窗口不在前台、被遮挡或鼠标被移动，请勿移动鼠标后重试。{__DescribeForeground(processID, __FindForegroundTargetHandle(processID, IntPtr.Zero))}";
+                    _logger.Error(failMsg);
+                    throw new WxForegroundOrNickNameException(failMsg);
                 }
-
-                if (!windowRetry.Success)
+                finally
                 {
-                    // 主窗口 mmui::MainWindow 在 UIA 中找不到：仍按原来的 UI Tree 不可用处理。
-                    _logger.Error($"pid={processID} 未找到微信主窗口 mmui::MainWindow，按 UI Tree 不可用处理。");
-                    throw new WechatNotSupportUITreeException($"错误: 腾迅没有公开 processID={processID} 的微信的UI Tree,请参照链接解决：https://github.com/scottfly189/WeChatAuto.SDK/issues/3");
+                    // 无论读取成功还是失败，都在守卫仍生效时把主窗口拉回焦点，关闭头像浮窗，避免它留在屏幕上干扰后续初始化。
+                    __CloseAvatarPopup(wxTempwindow);
                 }
-                var failMsg = $"pid={processID} 已点击头像，但未能读取昵称/微信号：头像弹窗没有出现，或弹窗里没有头像按钮。可能是点击时窗口不在前台、被遮挡或鼠标被移动，请勿移动鼠标后重试。{__DescribeForeground(processID, __FindForegroundTargetHandle(processID, IntPtr.Zero))}";
-                _logger.Error(failMsg);
-                throw new WxForegroundOrNickNameException(failMsg);
             }
             catch (WxForegroundOrNickNameException)
             {
@@ -621,7 +627,7 @@ namespace WeChatAuto.Components
             }
             catch (TimeoutException ex)
             {
-                var msg = $"pid={processID} 读取昵称/微信号时键鼠屏蔽守卫已超时（10 秒）并自动解除，已取消头像点击：{ex.Message}";
+                var msg = $"pid={processID} 读取昵称/微信号时键鼠屏蔽守卫已超时（15 秒）并自动解除，已取消头像点击：{ex.Message}";
                 _logger.Error(msg);
                 throw new WxForegroundOrNickNameException(msg);
             }
@@ -712,6 +718,22 @@ namespace WeChatAuto.Components
                 RandomWait.Wait(150, 300);
             }
             return false;
+        }
+
+        /// <summary>
+        /// 关闭头像浮窗：把主窗口重新拉回焦点/前台（与旧实现在本方法返回后调用方 Focus 主窗口一致）。
+        /// 仅应在键鼠守卫仍生效时调用；关闭失败不影响已经读取到的账号信息。
+        /// </summary>
+        private void __CloseAvatarPopup(Window mainWindow)
+        {
+            try
+            {
+                mainWindow.Focus();
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn($"关闭头像浮窗失败（继续初始化）：{ex.Message}");
+            }
         }
 
 

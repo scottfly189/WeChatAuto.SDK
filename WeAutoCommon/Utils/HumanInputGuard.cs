@@ -39,7 +39,7 @@ namespace WeAutoCommon.Utils
     /// 7. <see cref="RunInput"/> 的委托在守卫线程上执行，必须快速且只做输入相关的 Win32 调用；
     ///    不要在委托里访问 UIA 元素、等待、阻塞 IO 或做耗时操作，否则会推迟超时兜底和 <see cref="End"/> 的返回。
     ///    委托抛出的异常会在调用方原样抛出。
-    /// 8. <see cref="Begin"/> 在尝试调用 BlockInput 后开始计时，默认最多保持 10 秒；无论 BlockInput 是否成功，
+    /// 8. <see cref="Begin"/> 在尝试调用 BlockInput 后开始计时，默认最多保持 15 秒；无论 BlockInput 是否成功，
     ///    守卫线程最长存活时间都受该上限约束，达到上限后会主动解除屏蔽（若已屏蔽）并退出，
     ///    此后 <see cref="RunInput"/> 抛 <see cref="TimeoutException"/>。正常路径仍应使用 using / Dispose / End
     ///    及时结束，不要依赖超时兜底。超时只保证解除屏蔽，不保证被保护的操作成功。
@@ -47,7 +47,7 @@ namespace WeAutoCommon.Utils
     /// </para>
     /// <example>
     /// <code>
-    /// using var guard = HumanInputGuard.Begin(TimeSpan.FromSeconds(10));
+    /// using var guard = HumanInputGuard.Begin(TimeSpan.FromSeconds(15));
     /// if (!guard.IsBlocked) { /* 记录日志：屏蔽未生效，按需决定是否继续 */ }
     ///
     /// // UIA / 窗口消息等非输入操作在当前 UI 线程执行
@@ -65,9 +65,9 @@ namespace WeAutoCommon.Utils
     public sealed class HumanInputGuard : IDisposable
     {
         /// <summary>
-        /// 默认最长屏蔽时间：10 秒。超时后守卫线程会强制解除屏蔽。
+        /// 默认最长屏蔽时间：15 秒。超时后守卫线程会强制解除屏蔽。
         /// </summary>
-        public static readonly TimeSpan DefaultMaxDuration = TimeSpan.FromSeconds(10);
+        public static readonly TimeSpan DefaultMaxDuration = TimeSpan.FromSeconds(15);
 
         [DllImport("user32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
@@ -118,7 +118,7 @@ namespace WeAutoCommon.Utils
         /// 调用方应在 using / try-finally 中结束守卫；最长屏蔽时间到达后守卫线程也会自行解除。
         /// </summary>
         /// <param name="maxDuration">
-        /// 守卫最长存活/屏蔽时间，null 表示使用 <see cref="DefaultMaxDuration"/>（10 秒）。
+        /// 守卫最长存活/屏蔽时间，null 表示使用 <see cref="DefaultMaxDuration"/>（15 秒）。
         /// 该时间从 BlockInput 尝试调用后开始计算，即使 BlockInput 未成功也会按时退出。
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxDuration"/> 不大于零。</exception>
