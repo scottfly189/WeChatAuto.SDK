@@ -83,6 +83,7 @@ Utils/
  AutomationValid.cs
  EmojiListHelper.cs
  FriendListenerOptions.cs
+ HumanInputGuard.cs
  IMEHelper.cs
  RandomWait.cs
  RegistryHelper.cs
