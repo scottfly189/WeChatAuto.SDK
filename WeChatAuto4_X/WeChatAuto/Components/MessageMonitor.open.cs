@@ -211,7 +211,7 @@ namespace WeChatAuto.Components
             token.ThrowIfCancellationRequested();
             var thisMessageSnapshot = new List<string>();
             var result = new List<string>();
-            var path = UITreeGlobal.MessageRootPath;
+            var path = UITreeGlobal.SubWinMessageRootPath;
             var rootRetry = Retry.WhileNull(() => subWin.FindFirstByXPath(path), TimeSpan.FromSeconds(3), TimeSpan.FromMilliseconds(200));
             if (rootRetry.Success)
             {
