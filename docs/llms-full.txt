@@ -1033,7 +1033,7 @@ HTTP WebAPI
 
 HTTP 服务与微信必须在同一台 Windows 电脑。体验包或 VIP 服务端会按服务配置启用 Database Read，把数据写入 App.json 里配置的中间库（默认 SQLite）。改库类型或连接后需重启；在界面里改库时，重启可能先迁移旧库数据。
 
-下列为按当前 VIP 服务端控制器核对到的接口（128 个操作）。社区自行构建且未含 VIP 实现时，标 VIP 的路径不可用。
+下列为按当前 VIP 服务端控制器核对到的接口（133 个操作）。社区自行构建且未含 VIP 实现时，标 VIP 的路径不可用。
 
 ### Clients（7）
 
@@ -1244,6 +1244,24 @@ availability: vip
     POST /api/v1/clients/{clientId}/database/query
     请求体为 SQL 字符串（字段名以 Swagger 为准）。只允许 SELECT（含 WITH ... SELECT），不会自动追加当前微信号条件。
 
+### Native Read 原生分析直读（5）
+
+适用范围: VIP
+availability: vip
+
+    POST /api/v1/clients/{clientId}/native-read/analysis
+    GET  /api/v1/clients/{clientId}/native-read/contacts
+    POST /api/v1/clients/{clientId}/native-read/messages
+    POST /api/v1/clients/{clientId}/native-read/moments
+    POST /api/v1/clients/{clientId}/native-read/wallet-notifications
+
+- 一次性原生直读能力，适合年度总结中一次读取某个时间段。不要求 UseDatabaseRead，不依赖中间库、热更或零钱开关。固定 live-only SQLCipher 只读原生库，不创建 VSS/旁路副本，不写中间表或水位；不要当 /database 中间表接口使用。
+- analysis 请求字段 from/to 必填，ISO 8601 且带时区偏移，范围左闭右开；sections 可选 Contacts / Messages / Moments / WalletNotifications 的枚举名或逗号组合，默认 All，None 为 400。messages/moments/wallet-notifications 只需 from/to；contacts 无时间范围。
+- 成功为 200 和与进程内 API 同形的 snake_case 快照。即使 200 也必须检查整体 state / is_complete 和各类别状态；Complete 只表示本机可读来源未发现遗漏，不是云端全量历史，跨库也不是原子快照。部分来源失败时可能 state=Partial。
+- 联系人返回当前原生联系人（非历史好友）；普通消息只含私聊/群聊，不含公众号消息；不解密或返回媒体。朋友圈 posts 按动态时间筛选，likes/comments 还含范围内对旧动态的互动，父动态在 referenced_posts；零钱沿用既有通知口径，不是余额或完整账单，raw_xml 为空。
+- 单次 POST 读取完才返回，没有 HTTP 进度回调（进度条用进程内 ReadNative*Async 的 Action 参数）；客户端断开时 RequestAborted 传入 SDK。建议用于内嵌或本机受控调用，不要高频并发重扫。
+- 返回 schema 较多，实际字段以运行中 Swagger 的 NativeRead* / WeChatNative* 为准。
+
 ### Pay 零钱收付（6）
 
 适用范围: VIP
@@ -1344,6 +1362,7 @@ peers: 逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接�
 - 消息查询: GetChatMessages、GetRecentChatMessages、GetNewMessages、GetMaxSortSeq、SearchMessages、SearchAllMessages
 - 群查询: GetAllChatRooms、GetChatRoomWithShowName、GetChatRoomsWithShowName、GetRoomMembers、GetRoomMembersByShowName、GetChatRoomNotice、GetChatRoomsByLocalType（int 与枚举）
 - 朋友圈查询: GetSnsPost、GetSnsPosts、GetSnsPostsByDate、GetSnsPostsByUserName、GetSnsPostsByShowName
+- 原生分析直读: ReadNativeAnalysisDataAsync、ReadNativeContactsAsync、ReadNativeMessagesAsync、ReadNativeMomentsAsync、ReadNativeWalletNotificationsAsync
 - 通用查询: Query
 
 HTTP（路径前缀均为 /api/v1/clients/{clientId}）:
@@ -1357,6 +1376,7 @@ HTTP（路径前缀均为 /api/v1/clients/{clientId}）:
 - POST /messages/clone-voice
 - POST /moments/open|close|add|remove
 - 全部 GET/POST /database/** （23 个 Database 操作）
+- GET/POST /native-read/**（5 个原生分析直读操作，独立于中间表）
 - GET /pay/records、/pay/records/latest、/pay/records/{id}、/pay/receipts、/pay/receipts/summary、/pay/summary
 - GET /api/v1/stream/messages
 

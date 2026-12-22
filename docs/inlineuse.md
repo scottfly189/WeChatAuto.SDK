@@ -1465,6 +1465,222 @@ VIP 中间表一共 8 张：
 | `wechat_sns_comment` | 某条动态下面的评论（含回复） |
 | `wechat_sns_media` | 某条动态里的图片 / 视频明细，一张图或一个视频一行 |
 
+### 7.13 原生数据库直读（年度总结，💎）
+
+> 这一节介绍 `ReadNative*Async` 方法，入口在 `WeChatClient_Vip2.cs`。目标很具体：当你想做年底总结、年度报告或跨很长一段时间的数据分析时，把某一年本机微信里能读到的联系人、聊天文字、朋友圈和零钱收付通知取出来，交给自己的程序做统计。
+>
+> 这些方法是 VIP 能力，适用于 Windows 桌面微信。它们**不需要设置 `UseDatabaseRead`，不需要配置中间库，也不要求先开启热同步**；每次调用直接读取当前微信原生数据库，结果只放在内存列表里返回，不保存到数据库。
+
+#### 7.13.1 它和 7.12 的数据库读取怎么选
+
+7.12 的方法查的是 SDK 同步到中间表的数据，适合持续查询、分页查询、按会话查最近消息，以及直接做 SQL 报表。7.13 的直读方法则是**一次取一个时间段**，特别适合年度总结这种任务：哪怕平时只同步最近 30 天的数据，也可以直接读取本机原生库中某个自然年的数据，而不改变同步窗口或中间库。
+
+| 你要做的事 | 用哪一组 |
+|---|---|
+| 每日查看最近消息、搜联系人、分页拉聊天记录 | 7.12 的中间表查询 |
+| 年底一次性取全年消息、朋友圈做统计 | 7.13 的原生数据库直读 |
+| 自己已有报表程序，需要 SQL 自由查询 | 7.12 的 `Query` 或直接连中间库 |
+| 需要图片、视频、语音或文件本身 | 使用对应的媒体/语音功能；7.13 只返回文本和元数据 |
+
+两条路读到的都是本机微信数据，但口径不同：中间表由 SDK 按配置同步；直读返回“调用时本机原生数据库里能读到什么”。不要把两者在同一次年度统计里混着当同一个数据源。
+
+#### 7.13.2 五个方法
+
+需要先引用命名空间：
+
+```csharp
+using WeChatAuto.NativeRead;
+```
+
+| 方法 | 返回内容 | 适用场景 |
+|---|---|---|
+| `ReadNativeAnalysisDataAsync` | 一次返回所选类别的快照 | 年度报告推荐入口，可少开几次读取 |
+| `ReadNativeContactsAsync` | 当前联系人列表 | 把 wxid 显示为昵称/备注、统计联系人结构 |
+| `ReadNativeMessagesAsync` | 普通私聊、群聊消息列表 | 统计全年消息量、高频联系人、常聊词等 |
+| `ReadNativeMomentsAsync` | 朋友圈动态、点赞、评论 | 统计年度发帖、获赞、评论互动 |
+| `ReadNativeWalletNotificationsAsync` | 现有口径的零钱收付通知列表 | 年度零钱收付通知统计 |
+
+这些方法的参数都有可选的回调 `Action<WeChatNativeReadProgress>` 和取消令牌 `CancellationToken`。组合读取还多一个 `sections` 参数，比如只取消息和朋友圈：
+
+```csharp
+var data = await client.ReadNativeAnalysisDataAsync(
+    from,
+    to,
+    WeChatNativeReadSections.Messages | WeChatNativeReadSections.Moments);
+```
+
+单个类别的方法只返回该类别的结果，适合只想做一项统计、希望更清楚地单独处理失败的场景。
+
+#### 7.13.3 一个完整的最小示例
+
+下面读取 2026 年全部四类数据。真实使用时把微信名替换成自己的账号名；`from`、`to` 要换成你需要的年份，并明确带上时区。
+
+```csharp
+using WeChatAuto.NativeRead;
+
+var from = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.FromHours(8));
+var to = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.FromHours(8));
+
+var data = await client.ReadNativeAnalysisDataAsync(
+    from,
+    to,
+    WeChatNativeReadSections.All,
+    progress: p =>
+    {
+        // 这个回调在后台线程触发。控制台可以直接打印；WinForms/WPF 要切回 UI 线程。
+        Console.WriteLine($"{p.Stage}: {p.RowsRead} 行，{p.Fraction:P0}");
+    });
+
+if (!data.IsComplete)
+{
+    Console.WriteLine($"读取状态：{data.State}");
+    PrintIssues("联系人", data.Contacts);
+    PrintIssues("消息", data.Messages);
+    PrintIssues("朋友圈", data.Moments);
+    PrintIssues("零钱通知", data.WalletNotifications);
+}
+
+Console.WriteLine($"联系人：{data.Contacts.Items.Count}");
+Console.WriteLine($"普通消息：{data.Messages.Items.Count}");
+Console.WriteLine($"朋友圈动态：{data.Moments.Posts.Count}");
+Console.WriteLine($"零钱收付通知：{data.WalletNotifications.Items.Count}");
+
+// 只打印诊断，不把消息正文写到日志里。
+static void PrintIssues(string name, WeChatNativeReadSectionBase section)
+{
+    foreach (var issue in section.Issues.Take(5))
+        Console.WriteLine($"{name}：{issue.Code}，来源 {issue.Source}");
+    if (section.SuppressedIssueCount > 0)
+        Console.WriteLine($"{name} 还有 {section.SuppressedIssueCount} 条未展开的问题");
+}
+```
+
+读取前不需要写 `options.UseDatabaseRead = true`。如果当前客户端已经取得账号目录和数据库密钥，直接就能读；如果是第一次调用、这些信息尚未取得，SDK 会按已有密钥恢复流程准备读取条件，所以第一次可能较慢。准备步骤不会启动后台同步，也不会创建中间表。
+
+`from` 包含在结果里，`to` 不包含。年度边界和年份由调用方决定，SDK 不会按服务器时区替你猜“某年”。做中国区的自然年报告，使用 `+08:00` 的年初、次年年初最清楚。
+
+#### 7.13.4 四类数据分别怎么用
+
+**联系人**
+
+`data.Contacts.Items` 是当前原生联系人，包含好友、群、公众号等不同类型的联系人行，**不是某一年的历史好友列表**。`contact.ShowName` 会按现有的备注、昵称规则生成显示名，适合直接展示；也可以拿 `UserName` 和消息里的 `SenderWxId` / `ChatUsername` 对应起来。
+
+联系人读取没有时间参数，也没有“某年联系人变化”的接口。`BigHeadUrl`、`SmallHeadUrl` 是空的：这个 API 不下载头像，也不返回头像地址。
+
+**普通消息**
+
+`data.Messages.Items` 包含私聊和群聊的普通消息，不包含公众号消息。每条 `WeChatMessage` 里常用的字段：
+
+- `MsgCreateTime`：原生消息时间，Unix 秒。不要用 SDK 写入数据库的时间做年度统计；
+- `ChatUsername`：会话 wxid 或群 `@chatroom`；
+- `Shard`、`LocalId`、`ServerId`、`SortSeq`：原生分片和消息身份，跨分片不要只凭 `LocalId` 去重；
+- `SenderWxId`：发送者 wxid；
+- `LocalType`：原生类型；`MessageType` 是现成的中文类型名；
+- `Content`：已经解码、归一化后的可分析文本。WCDB/zstd 压缩过的正文已经解开；
+- 引用消息的 `QuoteTitle`、`QuoteContent` 等字段会保留可读的引用信息。
+
+图片、视频、语音、文件只会有 `[图片]`、`[视频]`、`[语音]`、`[文件] ...` 这样的文本占位，不会返回原文件，也不需要图片密钥。`FilePath` 为空，`RecordItem` 不返回，`QuoteThumbUrl` 为空。摘要、词频、活跃好友排行都由你从这些消息行自行计算，SDK 不替你算报告。
+
+**朋友圈**
+
+`data.Moments` 包含四个列表：
+
+- `Posts`：动态自身发布时间在范围内的朋友圈；
+- `Likes`、`Comments`：范围内动态的全部点赞、评论，以及发生在范围内但父动态在范围外的互动；
+- `ReferencedPosts`：被上面这些“范围外互动”引用到的父动态，用来把互动对应回原动态。
+
+举一个做年度获赞统计的例子。`Posts` 是某个自然年的动态，但一条动态的点赞字段里也可能有次年才点的赞，所以统计“今年收到的赞”时，应按互动自己的时间筛：
+
+```csharp
+var fromUnix = from.ToUnixTimeSeconds();
+var toUnix = to.ToUnixTimeSeconds();
+
+var likesHappenedThisYear = data.Moments.Likes
+    .Where(like => like.CreateTime >= fromUnix && like.CreateTime < toUnix)
+    .ToList();
+```
+
+这里只按点赞时间筛选，所以也会包含“今年给较早的一条动态点了赞”；对应父动态可能在 `Posts`，也可能在 `ReferencedPosts`。如果你只想统计“今年发的动态在今年获得的赞”，再把范围限定为 `Posts` 里的 `Tid`。
+
+`Content` 原始 XML、`ContentHash`、视频号媒体地址都被清空，不返回朋友圈媒体明细。想要原图、视频或评论表情，应使用媒体下载功能，不能用这个文本读取 API 取。
+
+**零钱收付通知**
+
+`data.WalletNotifications.Items` 沿用现有 `WeChatPayRecord` 模型，只包含现有解析器认可的通知。查看字段时要注意：
+
+- `AmountFen` 是**分**，不是元；换算显示时除以 `100m`；
+- `Direction` 表示收/付方向，`Category`、`Status` 等有既有取值；
+- 它不是钱包余额，也不是银行账单。银行卡、零钱通、经营账户、提现、充值等不在这个口径里；失败、待支付等通知可能被解析器跳过；
+- `RawXml` 始终为空，不返回原始支付 XML。
+
+因此可以展示“这一年解析到多少笔零钱收付通知”，但不应把结果直接命名为“全年真实收入/支出”。如果需要完整财务口径，请另行导入官方账单。
+
+#### 7.13.5 看结果时一定要看覆盖状态
+
+一次读取的结果不是只有列表。每个类别都有这些信息：
+
+| 字段 | 怎么理解 |
+|---|---|
+| `State` | `Complete`、`Partial`、`Failed`、`Canceled` 或未请求时的 `NotRequested` |
+| `SourcesPlanned` / `SourcesSucceeded` / `SourcesFailed` | 计划读的、成功读的、失败的数据库来源数 |
+| `RowsRead` | 已经扫描的行数，包含最终被跳过的行 |
+| `RowsSkipped` | 明确发现但没能返回的行数 |
+| `Issues` | 问题明细，最多保留 100 条 |
+| `SuppressedIssueCount` | 超过 100 条后没有保留的数量 |
+
+- **`Complete`**：这个类别计划读的来源都成功，且没有发现丢行。它只针对本次请求的口径和本机当前可读数据；
+- **`Partial`**：有部分数据，但某来源或某些行失败。返回的列表可能非空，不能把它当作完整年度数据；
+- **`Failed`**：这个类别没有成功读到来源，或读取条件没准备好；
+- **`Canceled`**：调用被取消，列表只有取消前读到的部分。
+
+整体 `data.State` 只有在所有请求类别都 `Complete` 时才是 `Complete`。例如只读消息和朋友圈，消息成功、朋友圈库打不开，整体就是 `Partial`，要分别看 `data.Messages.State` 和 `data.Moments.State`。
+
+`Complete` 不代表微信服务器的完整历史：已删除、被清理、只在另一台设备上的记录不在本机，就不会出现在结果里。联系人也不是历史快照。联系人、消息分库、朋友圈、支付通知是分别读取的，微信也仍在运行，所以结果不是跨全部数据库同一时刻的原子快照。
+
+SDK 不创建 VSS 快照或旁路库，不写中间表、同步水位、结果文件或媒体缓存。它读取时使用只读连接；SQLite 运行时可能访问 `-shm` 或使用系统临时文件，这是读写引擎的运行条件，不是把你的报告数据保存到磁盘。
+
+#### 7.13.6 进度条和取消
+
+读取全年数据可能较慢，可以传进度回调。`WeChatNativeReadProgress` 提供：
+
+- `Stage`：当前是在读联系人、消息、朋友圈还是零钱；
+- `Source`：当前数据库来源名称；
+- `RowsRead`：累计扫描行数；
+- `CompletedSteps` / `TotalSteps` / `Fraction`：按数据库来源计数的粗粒度整体进度。
+
+进度条展示 `RowsRead`（当前工作量）和 `Fraction`（来源进度）更方便。一个很大的消息分片可能要读完才让步骤比例增加，这时 `RowsRead` 仍会增长。回调在读取的工作线程触发，WinForms/WPF 可以直接用 `Progress<T>`，或自行 `Invoke` 回 UI 线程。回调抛出的异常不会中断数据库读取，所以取消要使用取消令牌，不能靠回调抛异常：
+
+```csharp
+using var cts = new CancellationTokenSource();
+
+// 实际界面中把 Cancel() 绑定到“取消”按钮。
+var data = await client.ReadNativeMessagesAsync(from, to, cancellationToken: cts.Token);
+
+if (data.State == WeChatNativeReadSectionState.Canceled)
+{
+    // 之前已经读到的行仍在 data.Items 中，但它们只是取消前的部分结果。
+    Console.WriteLine($"已取消，取消前读到 {data.Items.Count} 条");
+}
+```
+
+读取过程中取消不抛 `OperationCanceledException`，而是返回 `Canceled` 和已有数据，这样界面可以显示取消前拿到了多少。参数错误（例如结束时间不晚于开始时间）仍会正常抛异常。
+
+#### 7.13.7 多微信和常见问题
+
+**多个微信怎么合并？** 一个 `WeChatClient` 只对应一个本机账号。分别调用每个客户端，返回模型里的 `FromWechat` / `FromWechatWxId` 会标明归属。SDK 不自动把多个联系人、消息、支付表拼在一个结果里；年度报告的跨账号合并由调用方完成。
+
+**需要把消息、朋友圈保存成数据库吗？** 不需要。这个 API 返回内存 `List`（放在结果对象的 `Items` / `Messages` / `Posts` 等属性中），用完由垃圾回收处理。报告程序需要缓存或落库时自行决定是否保存，但 SDK 本身不会写中间表或文件。
+
+**结果为什么不是 `Complete`？** 先看每个类别的 `State` 和 `Issues`。没有朋友圈库、某个消息分片读不了、一行解码失败，都会让该类别变成 `Partial` 或 `Failed`。正常调用不要因为整体 `Partial` 就直接丢掉所有数据；应把可用部分和问题一起交给上层，由报告展示“基于本机可读数据”的范围。
+
+**为什么联系人不是某一年的好友数？** 联系人返回的是调用时的当前表，不是历史快照。年度报告里要用它做什么，需要自己在报告中说明口径。
+
+**和 `client.Query(...)` 的关系？** `Query` 查到的是 SDK 配置的中间库；7.13 直接读微信原生数据库，不要求中间库，也不受同步天数限制。做年度总结时优先用这组有类型、有覆盖状态的方法，不要自己拼原生 SQL。
+
+**是不是直连就应该频繁调用？** 不是。直读会真正扫描原生库，读取全年可能耗时并产生较大内存占用，也不适合每秒轮询。日常增量仍用 7.12 的中间表查询；年度任务按用户操作触发，一次读完再在内存里计算。
+
+HTTP Server 也提供了同样的直读能力，见 `httpserveruse.md` 第 9.10 节。内嵌 SDK 可以拿到 `RowsRead` 和分阶段进度回调；HTTP 单次 POST 读取完才返回，如果您需要进度条，建议使用本节的内嵌 API。
+
 
 ---
 

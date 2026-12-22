@@ -598,7 +598,124 @@ Base：`/api/v1/clients/{clientId}/database`
 
 > `/rooms/{roomUsername}/notice` 返回该群当前公告的正文、最后编辑人（username/wxid）和发布时间；公告被清空或已退群时返回 404。编辑人需要显示名时，再用返回的 `EditorWxId` 调 `/contacts/{userName}` 查询。
 
-### 9.10 常用请求示例
+### 9.10 原生数据库直读（年度总结，💎）
+
+Base：`/api/v1/clients/{clientId}/native-read`
+
+如果你要做的是“把某一年的聊天、联系人、朋友圈和零钱收付通知取出来，自己做年度总结”，可以用这一组接口。
+
+它们和上一节的 `/database` 不一样：**不需要开启 `UseDatabaseRead`，也不需要先同步到中间库**。调用时直接只读当前本机微信原生数据库，把结果放在内存里返回。适合一次取一个时间段的年度数据；平时的分页查询、增量查询仍然用 `/database` 更合适。
+
+调用前只要 Server 已经识别到对应的微信账号并拿到 `clientId`。本机原生库当前能读到什么，就返回什么；不会向微信服务器拉取已经删除或本机从未保存的数据。
+
+#### 这组接口能拿到什么
+
+| 方法 | 路径 | 用来做什么 | 请求体 |
+|---|---|---|---|
+| `POST` | `/analysis` | 一次读取下面几类中的任意几类，默认全部 | `NativeReadAnalysisRequest`：`from`、`to`、可选 `sections` |
+| `GET` | `/contacts` | 当前联系人（好友、群、公众号等原生联系人行） | — |
+| `POST` | `/messages` | 一段时间内的普通私聊、群聊消息 | `NativeReadRangeRequest`：`from`、`to` |
+| `POST` | `/moments` | 一段时间内的朋友圈动态、点赞和评论 | `from`、`to` |
+| `POST` | `/wallet-notifications` | 一段时间内解析出的零钱收付通知 | `from`、`to` |
+
+**时间怎么写：**`from` 和 `to` 都是必填的 ISO 8601 时间，并且要带时区偏移，例如 `2026-01-01T00:00:00+08:00`。范围是左闭右开：包含 `from` 这一刻，不包含 `to` 这一刻。做中国区的自然年总结时，可以直接写成：
+
+```json
+{
+  "from": "2026-01-01T00:00:00+08:00",
+  "to": "2027-01-01T00:00:00+08:00"
+}
+```
+
+不要只写 `2026-01-01` 而不带时区，否则无法确定你指的是哪个时区的年初。SDK 不会替调用方猜年度边界。
+
+#### 一次读取全年数据
+
+先给一个最小请求，取 2026 年的消息和朋友圈：
+
+```bash
+curl -X POST http://localhost:5000/api/v1/clients/<clientId>/native-read/analysis \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: your-key" \
+  -d '{
+    "from": "2026-01-01T00:00:00+08:00",
+    "to": "2027-01-01T00:00:00+08:00",
+    "sections": "Messages,Moments"
+  }'
+```
+
+`sections` 可选下面的名字，多个用英文逗号连接，省略等于 `All`：
+
+- `Contacts`：当前联系人；
+- `Messages`：普通私聊和群聊消息；
+- `Moments`：朋友圈；
+- `WalletNotifications`：零钱收付通知。
+
+`None` 没有意义，会返回 400。`messages`、`moments`、`wallet-notifications` 是单独取某一类的快捷路径，请求体只放 `from`/`to`；联系人用 `GET /contacts`，不需要时间。
+
+读取全年消息可能需要数秒甚至更久，HTTP 连接会等到读取结束后一次性返回完整结果。它没有 HTTP 进度条：如果需要进度回调、取消按钮和更细的控制，改用内嵌 SDK 的异步方法（见 `inlineuse.md` 第 7.13 节）。浏览器或 HTTP 客户端主动断开连接时，服务端会把取消信号传给 SDK。
+
+#### 怎么读返回值
+
+返回 JSON 是 `snake_case`。顶层的 `state` 和每个类别的 `state` 都必须看：
+
+| 状态 | 含义 |
+|---|---|
+| `Complete` | 本次请求的本机可读来源都成功，且没有发现无法返回的有效行 |
+| `Partial` | 已返回一部分数据，但有来源或数据行无法读取；看该类的 `issues` |
+| `Failed` | 请求的类别没有成功读到可用来源；看该类的 `issues` |
+| `Canceled` | 调用被取消，列表只包含取消前的部分数据 |
+
+`Complete` **不是“微信服务器的全部历史”**。它只表示这次在本机当前数据里没有发现遗漏。删除的聊天、只存在于另一台设备的数据、已经被微信清理的朋友圈都不会出现。多个原生数据库分别读取，也不是跨库同一时刻的原子快照。
+
+例如，下面的 Python 代码只演示如何检查结果，不是完整的年度报告：
+
+```python
+import requests
+
+resp = requests.post(
+    "http://localhost:5000/api/v1/clients/AI.Net/native-read/analysis",
+    json={
+        "from": "2026-01-01T00:00:00+08:00",
+        "to": "2027-01-01T00:00:00+08:00",
+        "sections": "Messages,Moments",
+    },
+    headers={"X-API-Key": "your-key"},
+    timeout=600,
+)
+resp.raise_for_status()
+data = resp.json()
+
+if data["state"] != "Complete":
+    # 先把覆盖状态和问题明细交给自己或用户处理，不要假装这是完整年度数据。
+    print(data["state"], data["messages"]["issues"], data["moments"]["issues"])
+else:
+    messages = data["messages"]["items"]
+    posts = data["moments"]["posts"]
+    print("原始消息行：", len(messages), "朋友圈动态：", len(posts))
+```
+
+各类别的数据在哪里：
+
+- `contacts.items`：当前联系人。包含 friend、group、公众号等联系人行，按 `local_type` 等字段区分；不是某一年的历史好友名单。
+- `messages.items`：普通私聊、群聊消息。`msg_create_time` 是原生 Unix 秒时间，`content` 是已经解码、归一化的文本。群聊里同一会话的发送者可看 `sender_wxid`；媒体消息只有 `[图片]`、`[视频]`、`[语音]`、`[文件] ...` 等文本占位，不会下载或解密图片、语音、视频、文件。
+- `moments.posts`：动态本身发布时间在范围内的朋友圈。`moments.likes` 和 `comments` 里包含这些动态的全部互动，还可能包含发生在范围内、但挂在较早动态下的新点赞/评论；后者对应的父动态放在 `referenced_posts`。所以统计“今年收到的赞”时要按互动自己的 `create_time` 再筛。
+- `wallet_notifications.items`：沿用现有解析口径的零钱收付通知，金额单位是分，字段包括方向、类别、状态等。它是“真正的零钱收付通知中解析成功的记录”，**不是零钱余额，也不是全年完整账单**；`raw_xml` 为空。
+- 每个类别都有 `state`、`sources_planned`、`sources_succeeded`、`sources_failed`、`rows_read`、`rows_skipped`、`issues`。`issues` 过多时只保留前 100 条，并给出 `suppressed_issue_count`。
+
+联系人、消息、朋友圈和零钱互不依赖：例如没有朋友圈库时，消息仍能返回，此时整体 `state` 会是 `Partial` 或 `Failed`，要按类别判断。不要把非 `Complete` 的 `items` 条数直接当作年度总量。
+
+#### 接口限制再确认一次
+
+- 仅 VIP 版 Server 提供；不要求 `UseDatabaseRead`、中间库或 `PayEnabled`。
+- 它使用 live-only 的直接只读，不创建 VSS 快照、旁路数据库、文件或媒体缓存。SQLite 运行过程中可能使用系统临时文件或 `-shm`，所以不能理解为操作系统层面绝对零写入。
+- 结果只在内存里，不写中间表、不改变同步水位，也不会触发微信发送消息或主动刷新朋友圈。
+- 不返回头像地址、朋友圈原始 XML、媒体明细、媒体 URL 和支付原始 XML；需要媒体文件请走单独的媒体功能。
+- HTTP 单次请求不提供进度回调；需要进度条请用内嵌 SDK。客户端断开、参数不合法和内部失败分别见上面的状态说明与参数校验，缺字段或 `to <= from` 返回 400。
+
+返回字段的完整定义可直接查看 Server 的 Swagger（`/swagger`），搜索 `NativeRead` 或 `WeChatNative`。
+
+### 9.11 常用请求示例
 
 ```bash
 # 发文本（who 为空 = 当前焦点窗口；at_users 可选）
@@ -831,4 +948,3 @@ while (await reader.ReadLineAsync() is { } line)
 [加入 Telegram](https://t.me/wechatauto_sdk/1) · [@wechatauto_sdk](https://t.me/wechatauto_sdk)
 
 <img src="./images/telegram-qr.png" alt="Telegram @WECHATAUTO_SDK" width="1200" />
-
