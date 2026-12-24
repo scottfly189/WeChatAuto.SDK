@@ -64,7 +64,7 @@
 
 # 二、HTTP服务使用指南
 
-!> 视频教程: [WeChatAuto.SDK HTTP WebAPI视频教程](https://youtu.be/3l0mblO1n_4)
+!> **视频教程**: [👉 一看就懂的视频教程](https://youtu.be/3l0mblO1n_4)
 >
 > 如果你看了视频还是不清楚SDK是干什么的，我们可以更简单一点，😊偷偷与你讲：你可以找[作者](https://github.com/scottfly189/scottfly189/blob/main/vip.md)索要微信机器人体验版，实际安装体验一下!
 
