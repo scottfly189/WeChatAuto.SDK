@@ -62,11 +62,15 @@
 
 !> 也可以浏览[在线Swagger](https://scottfly189.github.io/WeChatAuto.SDK/api-site/index.html),但请不要操作，因为服务器没有打开对应的微信,具体还是以你本地打开的HTTP WebAPI服务为准！
 
-# 二、HTTP服务使用指南
+# 二、视频教程
 
 !> **视频教程**: [👉 一看就懂的视频教程](https://youtu.be/3l0mblO1n_4)
 >
 > 如果你看了视频还是不清楚SDK是干什么的，我们可以更简单一点，😊偷偷与你讲：你可以找[作者](https://github.com/scottfly189/scottfly189/blob/main/vip.md)索要微信机器人体验版，实际安装体验一下!
+
+
+# 三、HTTP服务使用指南
+
 
 !> 前置条件: 请将你的微信拖动到桌面的右下角任务栏，如下图所示:
 
@@ -182,7 +186,7 @@
 
 <br/>
 
-# 三、HTTP WebAPI 接入指南
+# 四、HTTP WebAPI 接入指南
 
 > 本服务是标准 HTTP RESTful 接口：任何能发 HTTP 请求、解析 JSON 的语言（.NET / Python / Rust / Go / Java / Node.js 等）都能直接调用，**无需依赖 .NET**。
 >
@@ -801,7 +805,7 @@ curl -G http://localhost:5000/api/v1/clients/<wxid>/groups/members \
 
 ---
 
-# 四、微信聊天机器人支持
+# 五、微信聊天机器人支持
 
 > 💎 **仅 VIP 版**。该能力依赖 Safe Database Read（`wechat_message` 的 `SortSeq` 游标与增量水位），
 > 社区版未内置 Database Read 实现，接口不可用（连接会直接返回 `error` 事件）。
