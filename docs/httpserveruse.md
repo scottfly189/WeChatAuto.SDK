@@ -50,6 +50,7 @@
 
 
 #### 🚀请按下面的步骤使用:
+- 可以先查看[视频教程](https://youtu.be/3l0mblO1n_4)快速了解使用方法;
 - 请先下载[HTTP服务端](https://github.com/scottfly189/WeChatAuto.SDK/releases/download/2.0.7/community_allin.rar),放置在本机/服务器的某个目录，然后解压缩;
 - HTTP服务要与需要自动化的微信放在同一台电脑上;
 - 先打开微信，并登入自己账号，保持微信窗口为打开状态(非关闭状态),支持多微信; 
