@@ -626,6 +626,8 @@ Base：`/api/v1/clients/{clientId}/native-read`
 | `POST` | `/messages` | 一段时间内的普通私聊、群聊消息 | `NativeReadRangeRequest`：`from`、`to` |
 | `POST` | `/moments` | 一段时间内的朋友圈动态、点赞和评论 | `from`、`to` |
 | `POST` | `/wallet-notifications` | 一段时间内解析出的零钱收付通知 | `from`、`to` |
+| `POST` | `/group-activity` | 当前群成员的文本发言统计：从未发言/发言才 N 条/近 M 个月未发言 | `NativeReadGroupActivityRequest`：`group_name` 必填；`low_activity_threshold`（默认 3）、`inactive_months`（默认 3）、`include_self`、`as_of` 可选 |
+| `POST` | `/group-active-users` | 群成员活跃用户榜（按文本发言数量） | `NativeReadGroupActiveUsersRequest`：`group_name` 必填；`top_count`（默认 10）、`from`、`to`、`as_of`、`include_self`、`include_zero_count`、`include_tied_at_boundary` 可选 |
 
 **时间怎么写：**`from` 和 `to` 都是必填的 ISO 8601 时间，并且要带时区偏移，例如 `2026-01-01T00:00:00+08:00`。范围是左闭右开：包含 `from` 这一刻，不包含 `to` 这一刻。做中国区的自然年总结时，可以直接写成：
 
@@ -723,6 +725,31 @@ else:
 - HTTP 单次请求不提供进度回调；需要进度条请用内嵌 SDK。客户端断开、参数不合法和内部失败分别见上面的状态说明与参数校验，缺字段或 `to <= from` 返回 400。
 
 返回字段的完整定义可直接查看 Server 的 Swagger（`/swagger`），搜索 `NativeRead` 或 `WeChatNative`。
+
+#### 群成员文本发言与活跃用户榜
+
+这两个接口同样只读本机原生群消息，不查云端、不返回消息正文。它们只统计当前成员、原生
+`local_type = 1` 的文本消息；图片、语音、引用、系统消息不计入。群名按显示名（备注优先）精确匹配，
+找不到或重名时 HTTP 仍可能为 200，但 `state` 为 `Failed`，问题码在 `issues` 里。
+
+`POST /group-activity` 返回 `never_spoke_members`、`low_activity_members`、`inactive_members` 三个列表；
+当前账号默认不进入这三个列表。`low_activity_threshold` 默认 3，`inactive_months` 默认 3；`as_of` 可指定
+基准时间，省略为当前时间。
+
+`POST /group-active-users` 返回 `active_users`（完整排名）和 `top_active_users`（前 `top_count` 名）。
+不传 `from` / `to` 时统计本机全部留存；传了只统计 `[from, to)` 窗口，可用于“这一周”活跃用户榜。
+同发言数同名次；默认不含自己、不含 0 条成员。`include_tied_at_boundary=true` 会把第 `top_count` 名的同分
+成员一起保留，可能超过 `top_count` 行。
+
+```bash
+curl -X POST http://localhost:5000/api/v1/clients/<clientId>/native-read/group-active-users \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: your-key" \
+  -d '{"group_name":"人工智能自动化技术讨论群㈡","top_count":10,"from":"2026-12-28T00:00:00+08:00","to":"2026-12-29T00:00:00+08:00"}'
+```
+
+两者都应同时展示 `observed_from` / `observed_to` 和 `state` / `is_complete`，不能把 `Failed` 或 `Partial`
+的结果当完整数据。
 
 ### 9.11 常用请求示例
 

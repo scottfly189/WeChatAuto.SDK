@@ -1484,7 +1484,7 @@ VIP 中间表一共 8 张：
 
 两条路读到的都是本机微信数据，但口径不同：中间表由 SDK 按配置同步；直读返回“调用时本机原生数据库里能读到什么”。不要把两者在同一次年度统计里混着当同一个数据源。
 
-#### 7.13.2 五个方法
+#### 7.13.2 七个方法
 
 需要先引用命名空间：
 
@@ -1499,6 +1499,8 @@ using WeChatAuto.NativeRead;
 | `ReadNativeMessagesAsync` | 普通私聊、群聊消息列表 | 统计全年消息量、高频联系人、常聊词等 |
 | `ReadNativeMomentsAsync` | 朋友圈动态、点赞、评论 | 统计年度发帖、获赞、评论互动 |
 | `ReadNativeWalletNotificationsAsync` | 现有口径的零钱收付通知列表 | 年度零钱收付通知统计 |
+| `ReadNativeGroupActivityAsync` | 当前群成员的文本发言统计 | 找出从未发言、发言才 N 条、近 M 个月未发言的群成员 |
+| `ReadNativeGroupActiveUsersAsync` | 群成员活跃用户榜（按文本发言数量） | 发言 Top N、“这一周/这一月”活跃用户榜 |
 
 这些方法的参数都有可选的回调 `Action<WeChatNativeReadProgress>` 和取消令牌 `CancellationToken`。组合读取还多一个 `sections` 参数，比如只取消息和朋友圈：
 
@@ -1680,6 +1682,85 @@ if (data.State == WeChatNativeReadSectionState.Canceled)
 **是不是直连就应该频繁调用？** 不是。直读会真正扫描原生库，读取全年可能耗时并产生较大内存占用，也不适合每秒轮询。日常增量仍用 7.12 的中间表查询；年度任务按用户操作触发，一次读完再在内存里计算。
 
 HTTP Server 也提供了同样的直读能力，见 `httpserveruse.md` 第 9.10 节。内嵌 SDK 可以拿到 `RowsRead` 和分阶段进度回调；HTTP 单次 POST 读取完才返回，如果您需要进度条，建议使用本节的内嵌 API。
+
+#### 7.13.8 群成员文本发言与活跃用户榜
+
+除了按时间范围读取全部消息，SDK 还提供两个直接按群统计当前成员文本发言的 VIP 接口。它们同样走
+live-only 的 SQLCipher 只读原生库，不启动热更、不写中间表，也不返回消息正文。两者都只统计
+`local_type = 1` 的文本消息（图片、语音、引用、系统消息等不计入），成员取当前群成员名单，
+不包含已退群成员；默认不包含当前账号自己。
+
+**群成员文本发言：找沉默成员**
+
+`ReadNativeGroupActivityAsync` 按群显示名（备注优先，必须完全一致）找到唯一群，返回三个列表：
+
+```csharp
+using WeChatAuto.NativeRead;
+
+var stats = await client.ReadNativeGroupActivityAsync(
+    "某个群",
+    new WeChatNativeGroupActivityOptions
+    {
+        LowActivityThreshold = 3, // 发言才 N 条，默认 3
+        InactiveMonths = 3,       // 近 M 个月未发言，默认 3
+        IncludeSelf = false,      // 默认不含自己
+        // AsOf = DateTimeOffset.Now
+    },
+    cancellationToken);
+
+if (!stats.IsComplete)
+{
+    // 看 stats.State / stats.Issues；重名、找不到、分片读取失败或发送者无法解析都在这里。
+}
+
+foreach (var m in stats.NeverSpokeMembers)
+    Console.WriteLine($"{m.MemberWxId}\t{m.DisplayName}");
+foreach (var m in stats.LowActivityMembers)
+    Console.WriteLine($"{m.MemberWxId}\t{m.DisplayName}\t{m.TextMessageCount}");
+foreach (var m in stats.InactiveMembers)
+    Console.WriteLine($"{m.MemberWxId}\t{m.DisplayName}\t{m.LastTextAt}");
+```
+
+- `NeverSpokeMembers`：本机可读群消息中文本数为 0；`LowActivityMembers`：文本数 `1..N`；
+  `InactiveMembers`：最后一条文本早于 `AsOf` 往前推 M 个月，或从未发过文本。
+- 群名按 `ShowName` 完全一致匹配；重名返回 `Failed` 和 `group_name_ambiguous`，找不到返回
+  `group_name_not_found`，不会自动挑第一个。
+- 只代表本机留存记录，不代表建群以来或云端历史；`ObservedFrom` / `ObservedTo` 是实际覆盖区间。
+
+**群成员活跃用户榜：发言排行**
+
+`ReadNativeGroupActiveUsersAsync` 使用相同的群解析、成员和文本口径，按文本发言数量排名。不传
+`From` / `To` 时统计本机全部留存；传 `[From, To)`（左闭右开）可做“这一周”“这一月”活跃用户榜：
+
+```csharp
+var now = DateTimeOffset.Now;
+// 本周一 00:00（本机本地时区）到当前时间
+var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
+var board = await client.ReadNativeGroupActiveUsersAsync(
+    "某个群",
+    new WeChatNativeGroupActiveUsersOptions
+    {
+        TopCount = 10,
+        From = new DateTimeOffset(monday, now.Offset),
+        To = now,
+        IncludeSelf = false,
+        IncludeZeroCount = false,
+        IncludeTiedAtBoundary = false,
+    },
+    cancellationToken);
+
+if (board.IsComplete)
+{
+    foreach (var user in board.TopActiveUsers)
+        Console.WriteLine($"{user.Rank}\t{user.MemberWxId}\t{user.DisplayName}\t{user.TextMessageCount}");
+}
+```
+
+- 默认只排文本数大于 0 的成员，不排自己；`IncludeSelf` / `IncludeZeroCount` 可打开。
+- `Members` 是窗口内全部当前成员的统计，`ActiveUsers` 是完整排名，`TopActiveUsers` 是截取后的前
+  `TopCount` 名；同发言数同名次（例如 1、2、2、4），同分内按最后发言时间降序、wxid 升序。
+- `IncludeTiedAtBoundary = true` 时，第 `TopCount` 名的同分成员一起进入 `TopActiveUsers`，实际条数可能超过 `TopCount`。
+- 群名不存在或重名同样返回 `Failed`；`ObservedFrom` / `ObservedTo` 始终是该群本机全部消息的覆盖区间。
 
 
 ---
