@@ -2,58 +2,16 @@
   "openapi": "3.0.4",
   "info": {
     "title": "WECHATAUTO.SDK",
-    "description": "💯 <b>安全、快速构建微信 Agent 的开发基座</b> - <b><font color='red'>不注入</font></b>、<b><font color='red'>双路径</font></b>、<b><font color='red'>安全构建</font></b>，让你<font color='red'>快速上线</font>你的微信应用，并<font color='red'>安全发布</font>到用户端！",
+    "description": "💯 <b>安全、快速构建微信 Agent 的开发基座</b> - <b><font color='red'>不注入</font></b>、<b><font color='red'>双路径</font></b>、<b><font color='red'>不写一行代码获取微信聊天记录</font></b>，让你<font color='red'>快速上线</font>你的微信应用，并<font color='red'>安全发布</font>到用户端！",
     "version": "v1"
   },
   "paths": {
-    "/api/v1/stream/messages": {
-      "get": {
-        "tags": [
-          "Stream"
-        ],
-        "summary": "订阅新消息（SSE 长连接，仅 VIP）：一条连接覆盖全部运行中的微信号。",
-        "description": "Server-Sent Events。事件：hello（连接基线，含各账号 max_sort_seq 与白名单）/ messages（新消息）/ policy（白名单变化，无需重连）/ ping（15 秒心跳）/ error。推送只是门铃，断线后应用 /database/messages/new 按 cursor 补拉。",
-        "operationId": "Stream_StreamMessages",
-        "parameters": [
-          {
-            "name": "whitelist",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "default": "auto"
-            },
-            "description": "auto（默认）= 存在 client_sessions 表就按 Tag='reply' 过滤，否则推全部；true = 强制白名单；false = 推全部。"
-          },
-          {
-            "name": "peers",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接用 URL 给白名单、不需要建表，对所有账号生效。连接时固定快照，改名单必须重连；要热更新请用业务表（会下发 policy 事件）。"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "SSE 事件流：text/event-stream",
-            "content": {
-              "text/event-stream": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/clients": {
       "get": {
         "tags": [
           "Clients"
         ],
         "summary": "获取全部微信客户端的概要信息列表。",
-        "operationId": "Clients_GetAll",
         "responses": {
           "200": {
             "description": "OK"
@@ -67,7 +25,6 @@
           "Clients"
         ],
         "summary": "获取指定微信客户端的概要信息（昵称、wxid、头像路径、进程ID、窗口句柄、任务栏索引）。",
-        "operationId": "Clients_GetInfo",
         "parameters": [
           {
             "name": "clientId",
@@ -91,7 +48,6 @@
           "Clients"
         ],
         "summary": "获取本微信的个人信息（头像文件位置、wxid、昵称）。",
-        "operationId": "Clients_GetOwnerInfo",
         "parameters": [
           {
             "name": "clientId",
@@ -115,7 +71,30 @@
           "Clients"
         ],
         "summary": "获取本微信的版本号。",
-        "operationId": "Clients_GetVersion",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/language": {
+      "get": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "得到当前微信的界面语言（简体中文、繁体中文或英文）。",
+        "description": "对应 `WeChatClient.GetWechatLanguage`。依据本微信所属 WeChatAppEx.exe 进程命令行中的 `--lang` 判断，比对忽略大小写：\r\n`zh-CN` 为简体中文，`zh-TW` 为繁体中文，`en` 为英文。\r\n没有打开 WeChatAppEx.exe 进程时默认返回简体中文。进程存在但读不到 `--lang`、值无法识别，或多个 `--lang` 值不一致时返回 `Unknown`。\r\n返回 `language` 为字符串枚举：`Unknown` / `SimplifiedChinese` / `TraditionalChinese` / `English`。",
         "parameters": [
           {
             "name": "clientId",
@@ -139,7 +118,6 @@
           "Clients"
         ],
         "summary": "通过界面自动读取微信存储位置（VIP，一般不需要，SDK 会自动读取并缓存）。",
-        "operationId": "Clients_GetStorageRoot",
         "parameters": [
           {
             "name": "clientId",
@@ -163,7 +141,6 @@
           "Clients"
         ],
         "summary": "保存本微信头像到指定路径。",
-        "operationId": "Clients_SaveAvatar",
         "parameters": [
           {
             "name": "clientId",
@@ -206,7 +183,6 @@
           "Clients"
         ],
         "summary": "点击任务栏微信图标，按索引或微信名称定位。",
-        "operationId": "Clients_ClickNotifyIcon",
         "parameters": [
           {
             "name": "clientId",
@@ -249,7 +225,6 @@
           "Conversations"
         ],
         "summary": "获取会话列表所有会话的标题。",
-        "operationId": "Conversations_GetAllConversations",
         "parameters": [
           {
             "name": "clientId",
@@ -273,7 +248,6 @@
           "Conversations"
         ],
         "summary": "获取会话列表可见会话的标题。",
-        "operationId": "Conversations_GetVisibleTitles",
         "parameters": [
           {
             "name": "clientId",
@@ -297,7 +271,6 @@
           "Conversations"
         ],
         "summary": "获取可见会话列表（含名称、未读消息数、头像等）。",
-        "operationId": "Conversations_GetVisibleConversations",
         "parameters": [
           {
             "name": "clientId",
@@ -321,7 +294,6 @@
           "Conversations"
         ],
         "summary": "搜索好友/群聊。",
-        "operationId": "Conversations_Search",
         "parameters": [
           {
             "name": "clientId",
@@ -364,7 +336,6 @@
           "Conversations"
         ],
         "summary": "定位会话，滚动会话列表使指定会话可见。",
-        "operationId": "Conversations_Locate",
         "parameters": [
           {
             "name": "clientId",
@@ -407,7 +378,6 @@
           "Conversations"
         ],
         "summary": "设置会话消息免打扰。",
-        "operationId": "Conversations_SetDoNotDisturb",
         "parameters": [
           {
             "name": "clientId",
@@ -450,7 +420,6 @@
           "Conversations"
         ],
         "summary": "设置会话置顶。",
-        "operationId": "Conversations_SetTopMost",
         "parameters": [
           {
             "name": "clientId",
@@ -493,7 +462,6 @@
           "Database"
         ],
         "summary": "获取当前微信号全部联系人（不含已删除）。",
-        "operationId": "Database_GetContacts",
         "parameters": [
           {
             "name": "clientId",
@@ -517,7 +485,6 @@
           "Database"
         ],
         "summary": "按 username（wxid / 群 id）取一条联系人。",
-        "operationId": "Database_GetContact",
         "parameters": [
           {
             "name": "clientId",
@@ -549,7 +516,6 @@
           "Database"
         ],
         "summary": "按关键字模糊搜索联系人（匹配 UserName / NickName / Remark / Alias）。",
-        "operationId": "Database_SearchContacts",
         "parameters": [
           {
             "name": "clientId",
@@ -580,7 +546,6 @@
           "Database"
         ],
         "summary": "按显示名取联系人；重名时返回多个。",
-        "operationId": "Database_GetContactsByShowName",
         "parameters": [
           {
             "name": "clientId",
@@ -611,7 +576,6 @@
           "Database"
         ],
         "summary": "按显示名取第一条联系人（重名时取 UserName 升序第一条）。",
-        "operationId": "Database_GetContactByShowName",
         "parameters": [
           {
             "name": "clientId",
@@ -642,7 +606,6 @@
           "Database"
         ],
         "summary": "取指定会话最近 N 条消息（从新到旧）。",
-        "operationId": "Database_GetMessages",
         "parameters": [
           {
             "name": "clientId",
@@ -682,7 +645,6 @@
           "Database"
         ],
         "summary": "取指定会话最近 N 条消息（从旧到新，适合 LLM 上下文）。",
-        "operationId": "Database_GetRecentMessages",
         "parameters": [
           {
             "name": "clientId",
@@ -722,7 +684,6 @@
           "Database"
         ],
         "summary": "取 SortSeq 大于指定值的新消息（从旧到新）。",
-        "operationId": "Database_GetNewMessages",
         "parameters": [
           {
             "name": "clientId",
@@ -754,7 +715,6 @@
           "Database"
         ],
         "summary": "取当前微信号消息的最大 SortSeq（增量水位）。",
-        "operationId": "Database_GetMaxSortSeq",
         "parameters": [
           {
             "name": "clientId",
@@ -778,7 +738,6 @@
           "Database"
         ],
         "summary": "按正文关键字搜索当前微信号消息。",
-        "operationId": "Database_SearchMessages",
         "parameters": [
           {
             "name": "clientId",
@@ -816,7 +775,6 @@
           "Database"
         ],
         "summary": "按正文关键字跨所有微信号搜索消息。",
-        "operationId": "Database_SearchAllMessages",
         "parameters": [
           {
             "name": "clientId",
@@ -854,7 +812,6 @@
           "Database"
         ],
         "summary": "获取当前微信号全部群聊。",
-        "operationId": "Database_GetRooms",
         "parameters": [
           {
             "name": "clientId",
@@ -878,7 +835,6 @@
           "Database"
         ],
         "summary": "按群 username 取成员列表。",
-        "operationId": "Database_GetRoomMembers",
         "parameters": [
           {
             "name": "clientId",
@@ -910,7 +866,6 @@
           "Database"
         ],
         "summary": "按群 username 取当前群公告；没有公告、公告已清空或已退群时返回 404。",
-        "operationId": "Database_GetRoomNotice",
         "parameters": [
           {
             "name": "clientId",
@@ -932,9 +887,6 @@
         "responses": {
           "200": {
             "description": "OK"
-          },
-          "404": {
-            "description": "Not Found"
           }
         }
       }
@@ -945,7 +897,6 @@
           "Database"
         ],
         "summary": "按群的显示名取群；重名时返回多个。",
-        "operationId": "Database_GetRoomsByShowName",
         "parameters": [
           {
             "name": "clientId",
@@ -976,7 +927,6 @@
           "Database"
         ],
         "summary": "按群的显示名取第一条群。",
-        "operationId": "Database_GetRoomByShowName",
         "parameters": [
           {
             "name": "clientId",
@@ -1007,7 +957,6 @@
           "Database"
         ],
         "summary": "按群的显示名取成员列表；重名时取第一条群。",
-        "operationId": "Database_GetRoomMembersByShowName",
         "parameters": [
           {
             "name": "clientId",
@@ -1038,7 +987,6 @@
           "Database"
         ],
         "summary": "按联系人 LocalType 过滤群聊（本机观察群多为 2）。",
-        "operationId": "Database_GetRoomsByLocalType",
         "parameters": [
           {
             "name": "clientId",
@@ -1070,7 +1018,6 @@
           "Database"
         ],
         "summary": "取最近 N 条朋友圈（含媒体、点赞、评论）。",
-        "operationId": "Database_GetSnsPosts",
         "parameters": [
           {
             "name": "clientId",
@@ -1111,7 +1058,6 @@
           "Database"
         ],
         "summary": "按 tid 取一条朋友圈（含媒体、点赞、评论）。",
-        "operationId": "Database_GetSnsPost",
         "parameters": [
           {
             "name": "clientId",
@@ -1144,7 +1090,6 @@
           "Database"
         ],
         "summary": "取某一天的朋友圈（按中国标准时间 UTC+8 的日历日）。",
-        "operationId": "Database_GetSnsPostsByDate",
         "parameters": [
           {
             "name": "clientId",
@@ -1184,7 +1129,6 @@
           "Database"
         ],
         "summary": "取某个发布者（真实 UserName / wxid）的朋友圈。",
-        "operationId": "Database_GetSnsPostsByUserName",
         "parameters": [
           {
             "name": "clientId",
@@ -1223,7 +1167,6 @@
           "Database"
         ],
         "summary": "按发布者显示名取朋友圈；重名会一并返回。",
-        "operationId": "Database_GetSnsPostsByShowName",
         "parameters": [
           {
             "name": "clientId",
@@ -1262,7 +1205,6 @@
           "Database"
         ],
         "summary": "执行一条 SELECT 查询（仅查询，不允许写操作；不会自动追加当前微信号条件）。",
-        "operationId": "Database_Query",
         "parameters": [
           {
             "name": "clientId",
@@ -1305,7 +1247,6 @@
           "Friends"
         ],
         "summary": "打开新增朋友窗口。",
-        "operationId": "Friends_OpenAddWindow",
         "parameters": [
           {
             "name": "clientId",
@@ -1329,7 +1270,6 @@
           "Friends"
         ],
         "summary": "关闭新增朋友窗口。",
-        "operationId": "Friends_CloseAddWindow",
         "parameters": [
           {
             "name": "clientId",
@@ -1353,7 +1293,6 @@
           "Friends"
         ],
         "summary": "通过手机号码/微信号查找并添加好友。",
-        "operationId": "Friends_Add",
         "parameters": [
           {
             "name": "clientId",
@@ -1396,7 +1335,6 @@
           "Friends"
         ],
         "summary": "立即批量通过当前待处理的新好友申请（不启动持续监听）。",
-        "operationId": "Friends_PassAll",
         "parameters": [
           {
             "name": "clientId",
@@ -1439,7 +1377,6 @@
           "Friends"
         ],
         "summary": "启动新好友自动通过监听（按关键词/后缀/标签规则）。",
-        "operationId": "Friends_StartAutoAccept",
         "parameters": [
           {
             "name": "clientId",
@@ -1482,7 +1419,6 @@
           "Friends"
         ],
         "summary": "暂停新好友自动通过监听。",
-        "operationId": "Friends_PauseAutoAccept",
         "parameters": [
           {
             "name": "clientId",
@@ -1506,7 +1442,6 @@
           "Friends"
         ],
         "summary": "恢复新好友自动通过监听。",
-        "operationId": "Friends_ResumeAutoAccept",
         "parameters": [
           {
             "name": "clientId",
@@ -1530,7 +1465,6 @@
           "Friends"
         ],
         "summary": "停止新好友自动通过监听。",
-        "operationId": "Friends_StopAutoAccept",
         "parameters": [
           {
             "name": "clientId",
@@ -1554,7 +1488,6 @@
           "Friends"
         ],
         "summary": "获取所有好友的信息列表（默认优先从缓存读取）。",
-        "operationId": "Friends_GetAllFriends",
         "parameters": [
           {
             "name": "clientId",
@@ -1586,7 +1519,6 @@
           "Friends"
         ],
         "summary": "获取所有好友名称列表（有备注优先备注名）。",
-        "operationId": "Friends_GetAllFriendNames",
         "parameters": [
           {
             "name": "clientId",
@@ -1610,7 +1542,6 @@
           "Friends"
         ],
         "summary": "从通讯录移除好友。",
-        "operationId": "Friends_RemoveFriend",
         "parameters": [
           {
             "name": "clientId",
@@ -1642,7 +1573,6 @@
           "Friends"
         ],
         "summary": "获取缓存中的全部好友信息列表。",
-        "operationId": "Friends_GetFriendListFromCache",
         "parameters": [
           {
             "name": "clientId",
@@ -1664,7 +1594,6 @@
           "Friends"
         ],
         "summary": "手动新增或修改缓存中的好友对象。",
-        "operationId": "Friends_AddOrUpdateFriend",
         "parameters": [
           {
             "name": "clientId",
@@ -1707,7 +1636,6 @@
           "Friends"
         ],
         "summary": "按名称从缓存获取好友列表（适用于昵称重复场景）。",
-        "operationId": "Friends_GetFriendsFromCache",
         "parameters": [
           {
             "name": "clientId",
@@ -1739,7 +1667,6 @@
           "Friends"
         ],
         "summary": "按 wxid 从缓存获取好友信息。",
-        "operationId": "Friends_GetFriendByWxidFromCache",
         "parameters": [
           {
             "name": "clientId",
@@ -1769,7 +1696,6 @@
           "Friends"
         ],
         "summary": "按 wxid 从缓存移除好友。",
-        "operationId": "Friends_RemoveFriendByWxidFromCache",
         "parameters": [
           {
             "name": "clientId",
@@ -1801,7 +1727,6 @@
           "Friends"
         ],
         "summary": "按名称从缓存获取单个好友信息。",
-        "operationId": "Friends_GetFriendFromCache",
         "parameters": [
           {
             "name": "clientId",
@@ -1831,7 +1756,6 @@
           "Friends"
         ],
         "summary": "按名称从缓存移除好友。",
-        "operationId": "Friends_RemoveFriendFromCache",
         "parameters": [
           {
             "name": "clientId",
@@ -1863,7 +1787,6 @@
           "Groups"
         ],
         "summary": "判断群聊是否为自有群。",
-        "operationId": "Groups_IsOwner",
         "parameters": [
           {
             "name": "clientId",
@@ -1895,7 +1818,6 @@
           "Groups"
         ],
         "summary": "获取群主昵称。",
-        "operationId": "Groups_GetOwner",
         "parameters": [
           {
             "name": "clientId",
@@ -1927,7 +1849,6 @@
           "Groups"
         ],
         "summary": "获取群聊成员列表。",
-        "operationId": "Groups_GetMembers",
         "parameters": [
           {
             "name": "clientId",
@@ -1956,7 +1877,6 @@
           "Groups"
         ],
         "summary": "添加群聊成员（适用于自有群）。",
-        "operationId": "Groups_AddMembers",
         "parameters": [
           {
             "name": "clientId",
@@ -1997,7 +1917,6 @@
           "Groups"
         ],
         "summary": "移除群聊成员（适用于自有群）。",
-        "operationId": "Groups_RemoveMembers",
         "parameters": [
           {
             "name": "clientId",
@@ -2040,7 +1959,6 @@
           "Groups"
         ],
         "summary": "退出群聊。",
-        "operationId": "Groups_Quit",
         "parameters": [
           {
             "name": "clientId",
@@ -2080,7 +1998,6 @@
           "Groups"
         ],
         "summary": "创建群聊，已存在则打开群聊。",
-        "operationId": "Groups_Create",
         "parameters": [
           {
             "name": "clientId",
@@ -2123,7 +2040,6 @@
           "Groups"
         ],
         "summary": "修改群名（适用于自有群）。",
-        "operationId": "Groups_ChangeName",
         "parameters": [
           {
             "name": "clientId",
@@ -2166,7 +2082,6 @@
           "Groups"
         ],
         "summary": "修改自己在群中的昵称。",
-        "operationId": "Groups_ChangeNickName",
         "parameters": [
           {
             "name": "clientId",
@@ -2209,7 +2124,6 @@
           "Groups"
         ],
         "summary": "修改群备注（仅自己可见）。",
-        "operationId": "Groups_ChangeMemo",
         "parameters": [
           {
             "name": "clientId",
@@ -2252,7 +2166,6 @@
           "Groups"
         ],
         "summary": "更新群公告（仅适用于自有群）。",
-        "operationId": "Groups_UpdateNotice",
         "parameters": [
           {
             "name": "clientId",
@@ -2295,7 +2208,6 @@
           "Groups"
         ],
         "summary": "邀请群聊成员（适用于外部群）。",
-        "operationId": "Groups_Invite",
         "parameters": [
           {
             "name": "clientId",
@@ -2338,7 +2250,6 @@
           "Groups"
         ],
         "summary": "把群聊成员加为自己的好友（适用于外部群，注意微信风控）。",
-        "operationId": "Groups_AddMembersToFriends",
         "parameters": [
           {
             "name": "clientId",
@@ -2381,7 +2292,6 @@
           "Messages"
         ],
         "summary": "获取当前聊天窗口的标题对象。",
-        "operationId": "Messages_GetTitle",
         "parameters": [
           {
             "name": "clientId",
@@ -2405,7 +2315,6 @@
           "Messages"
         ],
         "summary": "获取当前聊天窗口的标题名称。",
-        "operationId": "Messages_GetOnlyTitle",
         "parameters": [
           {
             "name": "clientId",
@@ -2429,7 +2338,6 @@
           "Messages"
         ],
         "summary": "聚焦当前窗口的消息输入区。",
-        "operationId": "Messages_FocusInput",
         "parameters": [
           {
             "name": "clientId",
@@ -2453,7 +2361,6 @@
           "Messages"
         ],
         "summary": "发送文本消息（指定对象或当前聊天窗口，支持 @ 与引用）。",
-        "operationId": "Messages_Send",
         "parameters": [
           {
             "name": "clientId",
@@ -2496,7 +2403,6 @@
           "Messages"
         ],
         "summary": "发送文本消息后关闭微信窗口（指定对象或当前聊天窗口，支持 @ 与引用）。",
-        "operationId": "Messages_SendAndClose",
         "parameters": [
           {
             "name": "clientId",
@@ -2539,7 +2445,6 @@
           "Messages"
         ],
         "summary": "发送文件。",
-        "operationId": "Messages_SendFile",
         "parameters": [
           {
             "name": "clientId",
@@ -2582,7 +2487,6 @@
           "Messages"
         ],
         "summary": "发送文件后关闭微信窗口。",
-        "operationId": "Messages_SendFileAndClose",
         "parameters": [
           {
             "name": "clientId",
@@ -2625,7 +2529,6 @@
           "Messages"
         ],
         "summary": "发送表情（按名称/描述/索引）。",
-        "operationId": "Messages_SendEmoji",
         "parameters": [
           {
             "name": "clientId",
@@ -2668,7 +2571,6 @@
           "Messages"
         ],
         "summary": "发送表情后关闭微信窗口（按名称/描述/索引）。",
-        "operationId": "Messages_SendEmojiAndClose",
         "parameters": [
           {
             "name": "clientId",
@@ -2711,7 +2613,6 @@
           "Messages"
         ],
         "summary": "发起单人语音聊天。",
-        "operationId": "Messages_SendVoiceChat",
         "parameters": [
           {
             "name": "clientId",
@@ -2754,7 +2655,6 @@
           "Messages"
         ],
         "summary": "发起单人视频聊天。",
-        "operationId": "Messages_SendVideoChat",
         "parameters": [
           {
             "name": "clientId",
@@ -2797,7 +2697,6 @@
           "Messages"
         ],
         "summary": "发起多人语音聊天（群聊）。",
-        "operationId": "Messages_SendVoiceChats",
         "parameters": [
           {
             "name": "clientId",
@@ -2840,7 +2739,6 @@
           "Messages"
         ],
         "summary": "发送语音消息（需虚拟声卡 Cable input/Cable output）。",
-        "operationId": "Messages_SendVoiceMessage",
         "parameters": [
           {
             "name": "clientId",
@@ -2883,7 +2781,6 @@
           "Messages"
         ],
         "summary": "发送语音消息后关闭微信窗口（需虚拟声卡 Cable input/Cable output）。",
-        "operationId": "Messages_SendVoiceMessageAndClose",
         "parameters": [
           {
             "name": "clientId",
@@ -2926,7 +2823,6 @@
           "Messages"
         ],
         "summary": "文字转语音发送（默认阿里千问 Qwen-Audio-TTS）。",
-        "operationId": "Messages_SendVoiceMessageTts",
         "parameters": [
           {
             "name": "clientId",
@@ -2969,7 +2865,6 @@
           "Messages"
         ],
         "summary": "文字转语音发送后关闭微信窗口（默认阿里千问 Qwen-Audio-TTS）。",
-        "operationId": "Messages_SendVoiceMessageTtsAndClose",
         "parameters": [
           {
             "name": "clientId",
@@ -3012,7 +2907,6 @@
           "Messages"
         ],
         "summary": "按联系人 UserName（wxid / 群 id）发送文本。",
-        "operationId": "Messages_SendByWxid",
         "parameters": [
           {
             "name": "clientId",
@@ -3055,7 +2949,6 @@
           "Messages"
         ],
         "summary": "按联系人 UserName（wxid / 群 id）发送文件。",
-        "operationId": "Messages_SendFileByWxid",
         "parameters": [
           {
             "name": "clientId",
@@ -3098,7 +2991,6 @@
           "Messages"
         ],
         "summary": "按联系人 UserName（wxid / 群 id）发送表情。",
-        "operationId": "Messages_SendEmojiByWxid",
         "parameters": [
           {
             "name": "clientId",
@@ -3141,7 +3033,6 @@
           "Messages"
         ],
         "summary": "按联系人 UserName（wxid / 群 id）发送语音文件。",
-        "operationId": "Messages_SendVoiceMessageByWxid",
         "parameters": [
           {
             "name": "clientId",
@@ -3184,7 +3075,216 @@
           "Messages"
         ],
         "summary": "按联系人 UserName（wxid / 群 id）用 TTS 发送语音。",
-        "operationId": "Messages_SendVoiceMessageTtsByWxid",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendVoiceMessageTtsByWxidRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendVoiceMessageTtsByWxidRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendVoiceMessageTtsByWxidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/messages/send-by-wxid-nowait": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "按联系人 UserName（wxid / 群 id）发送文本，不等中间库确认。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageByWxidRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageByWxidRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageByWxidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/messages/send-file-by-wxid-nowait": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "按联系人 UserName（wxid / 群 id）发送文件，不等中间库确认。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFileByWxidRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFileByWxidRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFileByWxidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/messages/send-emoji-by-wxid-nowait": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "按联系人 UserName（wxid / 群 id）发送表情，不等中间库确认。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendEmojiByWxidRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendEmojiByWxidRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendEmojiByWxidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/messages/send-voice-message-by-wxid-nowait": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "按联系人 UserName（wxid / 群 id）发送语音文件，不等中间库确认。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendVoiceMessageByWxidRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendVoiceMessageByWxidRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendVoiceMessageByWxidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/messages/send-voice-message-tts-by-wxid-nowait": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "按联系人 UserName（wxid / 群 id）用 TTS 发送语音，不等中间库确认。",
         "parameters": [
           {
             "name": "clientId",
@@ -3227,7 +3327,6 @@
           "Messages"
         ],
         "summary": "转发多条消息（默认合并转发）。",
-        "operationId": "Messages_ForwardMultiple",
         "parameters": [
           {
             "name": "clientId",
@@ -3270,7 +3369,6 @@
           "Messages"
         ],
         "summary": "转发单条消息（message 与 chat_simple_message 二选一）。",
-        "operationId": "Messages_ForwardSingle",
         "parameters": [
           {
             "name": "clientId",
@@ -3313,7 +3411,6 @@
           "Messages"
         ],
         "summary": "轮询拉取指定会话的新消息（用于自己实现轮询）。",
-        "operationId": "Messages_Pull",
         "parameters": [
           {
             "name": "clientId",
@@ -3356,7 +3453,6 @@
           "Messages"
         ],
         "summary": "声音复刻：上传参考音频创建一个自定义音色，返回 voice_id。",
-        "operationId": "Messages_CloneVoice",
         "parameters": [
           {
             "name": "clientId",
@@ -3399,7 +3495,6 @@
           "Messages"
         ],
         "summary": "获取聊天历史（支持按日期或时间段查询）。",
-        "operationId": "Messages_GetHistory",
         "parameters": [
           {
             "name": "clientId",
@@ -3454,7 +3549,6 @@
           "Messages"
         ],
         "summary": "拍一拍当前聊天窗口的好友。",
-        "operationId": "Messages_Tap",
         "parameters": [
           {
             "name": "clientId",
@@ -3497,7 +3591,6 @@
           "Messages"
         ],
         "summary": "引用当前窗口的好友消息。",
-        "operationId": "Messages_Reference",
         "parameters": [
           {
             "name": "clientId",
@@ -3540,12 +3633,86 @@
           "Messages"
         ],
         "summary": "引用当前窗口最后一条消息。",
-        "operationId": "Messages_ReferenceLast",
         "parameters": [
           {
             "name": "clientId",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/messages/history/location": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "在历史聊天记录中定位消息（打开该会话的「聊天记录」窗口并搜索指定消息）。",
+        "description": "对应 `WeChatClient.LocationChatHistory`。规则：仅命中一条历史消息时直接点击进入，微信会自动定位到这条记录；\r\n命中多条时停在历史记录查询结果，待人工选择。\r\n`who` 为空时作用于微信当前焦点会话；`message` 为空、`who` 搜索不到、当前会话不可聊天或历史窗口打不开时，\r\n与 SDK 一致静默返回，不报错。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationChatHistoryRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationChatHistoryRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationChatHistoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/stream/messages": {
+      "get": {
+        "tags": [
+          "MessageStream"
+        ],
+        "summary": "订阅新消息。`Accept: text/event-stream`，长连接，客户端断开即结束。",
+        "parameters": [
+          {
+            "name": "whitelist",
+            "in": "query",
+            "description": "白名单模式：`auto`（默认）= 有 `client_sessions` 表就按白名单过滤，否则推全部；\r\n`true` = 强制白名单（表不存在时什么也不推）；`false` = 推全部。\r\n一旦传了 peers，本参数只影响\"要不要校验表\"，过滤名单以 peers 为准。",
+            "schema": {
+              "type": "string",
+              "default": "auto"
+            }
+          },
+          {
+            "name": "peers",
+            "in": "query",
+            "description": "直接用 URL 传白名单（逗号分隔的 chat_username，即好友 wxid 或 `xxx@chatroom`），\r\n例如 `?peers=wxid_abc,123@chatroom`。适用于\"不想建业务表\"的集成方。\r\n**注意**：它是连接时固定的快照，改名单必须重连；要\"改了立刻生效\"请用业务表（会下发 `policy` 事件）。",
             "schema": {
               "type": "string"
             }
@@ -3564,7 +3731,6 @@
           "Moments"
         ],
         "summary": "打开朋友圈（已打开则提到最前）。",
-        "operationId": "Moments_Open",
         "parameters": [
           {
             "name": "clientId",
@@ -3588,7 +3754,6 @@
           "Moments"
         ],
         "summary": "关闭朋友圈。",
-        "operationId": "Moments_Close",
         "parameters": [
           {
             "name": "clientId",
@@ -3611,8 +3776,7 @@
         "tags": [
           "Moments"
         ],
-        "summary": "刷新朋友圈并等待数据落库。",
-        "operationId": "Moments_Refresh",
+        "summary": "刷新朋友圈列表（打开朋友圈并点击刷新，等待数据落库）。",
         "parameters": [
           {
             "name": "clientId",
@@ -3636,7 +3800,6 @@
           "Moments"
         ],
         "summary": "发朋友圈（图文，多图需在同一目录）。",
-        "operationId": "Moments_Add",
         "parameters": [
           {
             "name": "clientId",
@@ -3679,7 +3842,6 @@
           "Moments"
         ],
         "summary": "删除自己发的朋友圈（按文字内容）。",
-        "operationId": "Moments_Remove",
         "parameters": [
           {
             "name": "clientId",
@@ -3709,437 +3871,6 @@
             }
           }
         },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/navigation/switch": {
-      "post": {
-        "tags": [
-          "Navigation"
-        ],
-        "summary": "切换导航栏。",
-        "operationId": "Navigation_Switch",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchNavigationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchNavigationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchNavigationRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/navigation/close": {
-      "post": {
-        "tags": [
-          "Navigation"
-        ],
-        "summary": "关闭通过导航栏打开的窗口（聊天文件、朋友圈、视频号等）。",
-        "operationId": "Navigation_Close",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchNavigationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchNavigationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchNavigationRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/maximize": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "最大化微信窗口。",
-        "operationId": "Window_Maximize",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/restore": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "还原微信窗口。",
-        "operationId": "Window_Restore",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/pin": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "置顶微信窗口。",
-        "operationId": "Window_Pin",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/unpin": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "取消置顶微信窗口。",
-        "operationId": "Window_Unpin",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/focus": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "使主窗口获取焦点。",
-        "operationId": "Window_Focus",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/open": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "打开本微信窗口。",
-        "operationId": "Window_Open",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/close": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "关闭本微信窗口。",
-        "operationId": "Window_Close",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/close-search-window": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "关闭查询窗口（已打开则关闭）。",
-        "operationId": "Window_CloseSearchWindow",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/open-sub-window": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "打开指定对象的子窗口。",
-        "operationId": "Window_OpenSubWindow",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/close-sub-window": {
-      "post": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "关闭指定对象的子窗口（已存在则关闭）。",
-        "operationId": "Window_CloseSubWindow",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubWindowRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/handler": {
-      "get": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "获取本微信窗口句柄。",
-        "operationId": "Window_GetHandler",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/clients/{clientId}/window/process-id": {
-      "get": {
-        "tags": [
-          "Window"
-        ],
-        "summary": "获取本微信窗口进程 ID。",
-        "operationId": "Window_GetProcessId",
-        "parameters": [
-          {
-            "name": "clientId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -4424,6 +4155,840 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/native-read/group-activity": {
+      "post": {
+        "tags": [
+          "NativeRead"
+        ],
+        "summary": "按群名统计当前成员的文本发言情况。\r\n\r\n只统计当前成员、`local_type = 1` 的文本消息，只读本机留存记录；\r\n返回从未发言、发言才 N 条、近 M 个月未发言三个列表。即使 HTTP 为 200，\r\n也必须检查 `state` / `is_complete`；群名不存在或重名时 `state` 为 Failed。",
+        "operationId": "NativeRead_ReadGroupActivity",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeReadGroupActivityRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeReadGroupActivityRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeReadGroupActivityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeChatNativeGroupActivityResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeChatNativeGroupActivityResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeChatNativeGroupActivityResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/native-read/group-active-users": {
+      "post": {
+        "tags": [
+          "NativeRead"
+        ],
+        "summary": "按群名统计群成员活跃用户榜（按文本发言数量排名）。\r\n\r\n不传 `from` / `to` 时统计本机全部留存；传入后只统计左闭右开的\r\n`[from, to)` 窗口，可做“这一周”等榜单。默认不含自己、不含 0 条成员；\r\n同发言数同名次。即使 HTTP 为 200，也必须检查 `state` / `is_complete`。",
+        "operationId": "NativeRead_ReadGroupActiveUsers",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeReadGroupActiveUsersRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeReadGroupActiveUsersRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeReadGroupActiveUsersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeChatNativeGroupActiveUsersResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeChatNativeGroupActiveUsersResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeChatNativeGroupActiveUsersResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/navigation/switch": {
+      "post": {
+        "tags": [
+          "Navigation"
+        ],
+        "summary": "切换导航栏。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchNavigationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchNavigationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchNavigationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/navigation/close": {
+      "post": {
+        "tags": [
+          "Navigation"
+        ],
+        "summary": "关闭通过导航栏打开的窗口（聊天文件、朋友圈、视频号等）。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchNavigationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchNavigationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchNavigationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/pay/records": {
+      "get": {
+        "tags": [
+          "Pay"
+        ],
+        "summary": "查询零钱收付流水。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "`in` / `out`；为空表示全部。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "`personal_qr` / `payment` / `refund` / `other`。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "`success` / `refunded` / `unknown`。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "起始时间（含），ISO 8601 或本地时间。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "结束时间（不含）。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after_sort_seq",
+            "in": "query",
+            "description": "增量游标；升序时取大于，降序时取小于。",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "条数，1..500。",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "`asc` 升序（增量拉取）/ `desc` 降序（最新优先）。",
+            "schema": {
+              "type": "string",
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/pay/records/latest": {
+      "get": {
+        "tags": [
+          "Pay"
+        ],
+        "summary": "最近 N 条零钱流水（新到旧）。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/pay/receipts": {
+      "get": {
+        "tags": [
+          "Pay"
+        ],
+        "summary": "获取某一天的零钱收款（只含收款，不含付款）。默认今天。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "description": "自然日 `yyyy-MM-dd`；不传取今天。",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/pay/receipts/summary": {
+      "get": {
+        "tags": [
+          "Pay"
+        ],
+        "summary": "获取某一天的零钱收款金额汇总（只含收款，不含付款）。默认今天。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "description": "自然日 `yyyy-MM-dd`；不传取今天。",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/pay/records/max-sort-seq": {
+      "get": {
+        "tags": [
+          "Pay"
+        ],
+        "summary": "取本账号零钱流水的当前最大 `sort_seq`（增量游标水位）；没有记录时返回 0。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/pay/records/{id}": {
+      "get": {
+        "tags": [
+          "Pay"
+        ],
+        "summary": "按 transaction_id / server_id / DedupKey 取一条零钱流水。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/pay/summary": {
+      "get": {
+        "tags": [
+          "Pay"
+        ],
+        "summary": "零钱汇总。默认今天；也可传 `day=2026-12-10` 或 `from/to`。\r\n\r\n`in` 含退款，`refund` 是 `in` 的子集，`net = in - out`，`sales_in = in - refund`。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/maximize": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "最大化微信窗口。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/restore": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "还原微信窗口。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/pin": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "置顶微信窗口。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/unpin": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "取消置顶微信窗口。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/focus": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "使主窗口获取焦点。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/open": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "打开本微信窗口。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/close": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "关闭本微信窗口。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/close-search-window": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "关闭查询窗口（已打开则关闭）。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/open-sub-window": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "打开指定对象的子窗口。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/close-sub-window": {
+      "post": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "关闭指定对象的子窗口（已存在则关闭）。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubWindowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/handler": {
+      "get": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "获取本微信窗口句柄。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/window/process-id": {
+      "get": {
+        "tags": [
+          "Window"
+        ],
+        "summary": "获取本微信窗口进程 ID。",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -4927,7 +5492,7 @@
       "Image": {
         "type": "object",
         "properties": {
-          "tag": {},
+          "tag": { },
           "physicalDimension": {
             "$ref": "#/components/schemas/SizeF"
           },
@@ -5042,6 +5607,29 @@
         "additionalProperties": false,
         "description": "定位会话。"
       },
+      "LocationChatHistoryRequest": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "type": "string",
+            "description": "待定位的好友/群；为空时作用于微信当前焦点会话。",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "待定位/命中的消息；为空时不执行。",
+            "nullable": true
+          },
+          "date_time": {
+            "type": "string",
+            "description": "消息发送时间，可选。",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "在历史聊天记录中定位消息。"
+      },
       "MomentsOptions": {
         "type": "object",
         "properties": {
@@ -5091,6 +5679,92 @@
         "additionalProperties": false,
         "description": "一次组合原生读取的请求。"
       },
+      "NativeReadGroupActiveUsersRequest": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "包含的起始时刻，ISO 8601 且带时区偏移。",
+            "format": "date-time",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "description": "不包含的结束时刻，必须晚于 `from`。",
+            "format": "date-time",
+            "nullable": true
+          },
+          "group_name": {
+            "type": "string",
+            "description": "群显示名（备注优先），必须完全一致；必填。",
+            "nullable": true
+          },
+          "top_count": {
+            "type": "integer",
+            "description": "返回前多少名；省略为 10，至少为 1。",
+            "format": "int32",
+            "nullable": true
+          },
+          "include_self": {
+            "type": "boolean",
+            "description": "是否把当前账号自己算进榜单；省略为 false。",
+            "nullable": true
+          },
+          "include_zero_count": {
+            "type": "boolean",
+            "description": "是否把文本消息数为 0 的成员也算进榜单；省略为 false。",
+            "nullable": true
+          },
+          "include_tied_at_boundary": {
+            "type": "boolean",
+            "description": "第 TopCount 名同分时是否一起保留；省略为 false。",
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "description": "未传 to 时作为窗口上界的基准时刻；省略为当前时间。",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "群成员活跃用户榜请求。不传 from / to 统计本机全部留存；传入后统计 [from, to) 窗口。"
+      },
+      "NativeReadGroupActivityRequest": {
+        "type": "object",
+        "properties": {
+          "group_name": {
+            "type": "string",
+            "description": "群显示名（备注优先），必须完全一致；必填。",
+            "nullable": true
+          },
+          "low_activity_threshold": {
+            "type": "integer",
+            "description": "发言才 N 条的阈值；省略为 3，不能为负数。",
+            "format": "int32",
+            "nullable": true
+          },
+          "inactive_months": {
+            "type": "integer",
+            "description": "近 M 个月未发言的月份数；省略为 3，至少为 1。",
+            "format": "int32",
+            "nullable": true
+          },
+          "include_self": {
+            "type": "boolean",
+            "description": "是否把当前账号自己算进三个候选列表；省略为 false。",
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "description": "月份与时间的基准时刻，ISO 8601 且带时区偏移；省略为当前时间。",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "群成员文本发言统计请求（从未发言 / 发言才 N 条 / 近 M 个月未发言）。"
+      },
       "NativeReadRangeRequest": {
         "type": "object",
         "properties": {
@@ -5121,11 +5795,7 @@
           6,
           7,
           8,
-          9,
-          10,
-          11,
-          12,
-          13
+          9
         ],
         "type": "integer",
         "description": "导航栏类型",
@@ -5739,38 +6409,38 @@
             "description": "自定义ID,自增，唯一",
             "format": "int32"
           },
-          "from_wechat": {
+          "fromWechat": {
             "type": "string",
             "description": "联系人所属微信昵称\r\n表示这于哪个微信账号,应用于多微信号场景",
             "nullable": true
           },
-          "from_wechat_wx_id": {
+          "fromWechatWxId": {
             "type": "string",
             "description": "联系人所属微信的wxid\r\n表示这于哪个微信账号的wxid,应用于多微信场景\r\n由我们获取本机的wxid后自动填入",
             "nullable": true
           },
-          "wx_contact_id": {
+          "wxContactId": {
             "type": "integer",
             "description": "对应微信数据Contact.db的 Contract 表的 id 字段",
             "format": "int32"
           },
-          "local_type": {
+          "localType": {
             "type": "integer",
             "description": "对应微信数据库Contact.db的 Contact表的 local_type 字段",
             "format": "int32"
           },
-          "show_name": {
+          "showName": {
             "type": "string",
             "description": "微信号人肉眼所见的名称\r\n对应微信的: 显示优先级 remark > nick > username",
             "nullable": true,
             "readOnly": true
           },
-          "user_name": {
+          "userName": {
             "type": "string",
             "description": "wxid,对应微信数据库Contact.db的username字段",
             "nullable": true
           },
-          "nick_name": {
+          "nickName": {
             "type": "string",
             "description": "昵称，对应微信数据库Contact.db的 nick_name 字段",
             "nullable": true
@@ -5785,12 +6455,12 @@
             "description": "备注名,对应微信数据库contact.db的 remark 字段",
             "nullable": true
           },
-          "big_head_url": {
+          "bigHeadUrl": {
             "type": "string",
             "description": "图像大图，对应微信数据库 Contact.db 的 big_head_url",
             "nullable": true
           },
-          "small_head_url": {
+          "smallHeadUrl": {
             "type": "string",
             "description": "图像小图，对象微信数据库 Contact.db 的 small_head_url",
             "nullable": true
@@ -5820,7 +6490,7 @@
             "description": "性别：0 未知 / 1 男 / 2 女。取自 contact.extra_buffer #2。",
             "format": "int32"
           },
-          "source_scene": {
+          "sourceScene": {
             "type": "integer",
             "description": "来源场景码，取自 contact.extra_buffer #8（1 QQ / 3 微信号 / 6 手机号 / 10 名片 /\r\n14 群聊 / 15 搜索手机号 / 17 名片分享 / 30 扫一扫）。0 = 原生库没写。",
             "format": "int32"
@@ -5830,17 +6500,17 @@
             "description": "来源中文文案（由 WeChatAuto.Models.WeChatContact.SourceScene 翻译，如「通过群聊添加」）；未知码写「场景码 N」。\r\n同步时落库成列，方便直接 SQL 查 / 导出。",
             "nullable": true
           },
-          "add_time": {
+          "addTime": {
             "type": "integer",
             "description": "添加（通过好友 / 关注公众号）时间，unix 秒。取自 contact.extra_buffer #41；\r\n0 表示原生库没有写该字段（从 3.x 迁移过来的老联系人大多没有）。",
             "format": "int64"
           },
-          "delete_flag": {
+          "deleteFlag": {
             "type": "integer",
             "description": "对应原生 `contact.delete_flag`。0 表示仍有效；非 0 为原库标记删除。\r\n原库已不存在的行，同步后也会被标为 1（软删除，不物理删行，以便消息仍能联到显示名）。\r\n重新出现时随 UPSERT 写入原库的 `delete_flag`（通常为 0）恢复。",
             "format": "int32"
           },
-          "country_name": {
+          "countryName": {
             "type": "string",
             "description": "国家/地区中文名（WeChatAuto.Models.WeChatContact.Country 的 ISO2 码翻译，如 CN → 中国大陆）。不落库。",
             "nullable": true,
@@ -5859,31 +6529,31 @@
       "WeChatContactWeChatNativeReadSection": {
         "type": "object",
         "properties": {
-          "sources_planned": {
+          "sourcesPlanned": {
             "type": "integer",
             "description": "计划读取的来源数；缺少任何可用来源时仍记为 1，以便明确报告失败。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_succeeded": {
+          "sourcesSucceeded": {
             "type": "integer",
             "description": "成功打开并完成查询的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_failed": {
+          "sourcesFailed": {
             "type": "integer",
             "description": "打开或查询失败的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "rows_read": {
+          "rowsRead": {
             "type": "integer",
             "description": "已经扫描的原生行数，含最终被跳过的行。",
             "format": "int64",
             "readOnly": true
           },
-          "rows_skipped": {
+          "rowsSkipped": {
             "type": "integer",
             "description": "因无法解码或解析而没有返回的数据行数。",
             "format": "int64",
@@ -5898,13 +6568,13 @@
             "nullable": true,
             "readOnly": true
           },
-          "suppressed_issue_count": {
+          "suppressedIssueCount": {
             "type": "integer",
             "description": "因问题明细上限而未保留的条数。",
             "format": "int32",
             "readOnly": true
           },
-          "is_requested": {
+          "isRequested": {
             "type": "boolean",
             "description": "该类别是否由调用方请求。",
             "readOnly": true
@@ -5912,7 +6582,7 @@
           "state": {
             "$ref": "#/components/schemas/WeChatNativeReadSectionState"
           },
-          "is_complete": {
+          "isComplete": {
             "type": "boolean",
             "description": "是否所有来源和行均成功读取。",
             "readOnly": true
@@ -5938,17 +6608,17 @@
             "description": "数据库主键。\r\n注意：SQLite 的自增主键只支持 int（long 会被 SqlSugar 映射为 bigint，\r\n触发 “AUTOINCREMENT is only allowed on an INTEGER PRIMARY KEY” 错误），故此处使用 int。",
             "format": "int32"
           },
-          "from_wechat": {
+          "fromWechat": {
             "type": "string",
             "description": "所属本机微信账号，最主要目的是多微信聚合\r\n表示这条消息属于哪个微信账号,应用于多微信号场景",
             "nullable": true
           },
-          "from_wechat_wx_id": {
+          "fromWechatWxId": {
             "type": "string",
             "description": "所属本机微信账号wxid,目的是为了多微信消息聚合\r\n表示这条消息属于微信账号的wxid,应用于多微信场景\r\n由我们获取本机的wxid后自动填入",
             "nullable": true
           },
-          "chat_username": {
+          "chatUsername": {
             "type": "string",
             "description": "会话 username（好友 wxid / 群 123@chatroom 等）。\r\n对应原生 Msg_ 表名规则：Msg_ + MD5(UTF-8(username))；不是显示名。\r\nUIA 写入时可能为空。",
             "nullable": true
@@ -5958,32 +6628,32 @@
             "description": "所在消息分片，对应 message_0/1/2.db 的 0/1/2。\r\nlocal_id 只在同一分片的同一会话表内唯一；跨分片不要复用 rowid。\r\nUIA 写入时可为 0。",
             "format": "int32"
           },
-          "local_id": {
+          "localId": {
             "type": "integer",
             "description": "会话内本地 id，对应 Msg_*.local_id（该表主键）。\r\n与 ChatUsername、Shard 一起才能定位原生行。UIA 写入时可为 0。",
             "format": "int64"
           },
-          "server_id": {
+          "serverId": {
             "type": "integer",
             "description": "服务端消息 id，对应 Msg_*.server_id。可能为 0（未发出或尚未同步）。\r\n值可能超过 Int32，C# 用 long，列类型为 INTEGER。",
             "format": "int64"
           },
-          "sort_seq": {
+          "sortSeq": {
             "type": "integer",
             "description": "排序序号，对应 Msg_*.sort_seq。原生按它倒序即新到旧；可能超过 Int32，必须用 long。",
             "format": "int64"
           },
-          "sender_wx_id": {
+          "senderWxId": {
             "type": "string",
             "description": "发送者 wxid。对应本分片 Name2Id 中 real_sender_id 那一行的 user_name。",
             "nullable": true
           },
-          "local_type": {
+          "localType": {
             "type": "integer",
             "description": "原生消息类型，对应 Msg_*.local_type（存在 subtype<<32 的大整数，C# 用 long，列类型为 INTEGER）。\r\n常见：1 文本，3 图片，34 语音，43 视频，47 动画表情，48 位置，10000 系统消息；\r\n大值多为「低 32 位基础类型 + (subtype<<32)」，如 244813135921 为引用消息。\r\nUIA 写入时可为 0，此时看 WeChatAuto.Models.WeChatMessage.MessageType。",
             "format": "int64"
           },
-          "message_type": {
+          "messageType": {
             "type": "string",
             "description": "消息类型（UIA 文本标签，或按 LocalType 翻译的名称）。",
             "nullable": true
@@ -5993,63 +6663,63 @@
             "description": "消息内容。Database Read 写入前需按 WCDB_CT_message_content 解码；不存压缩原文。\r\n\r\n引用消息（local_type=244813135921）此处只存回复文字，被引用内容在 Quote* 列；\r\n图片/视频/语音/表情/文件写占位符（如 `[图片]`、`[文件] a.pdf`）；\r\n链接/小程序/视频号/音乐写 `[链接] 标题` + 换行 + URL；聊天记录写预览；位置写地点名称。\r\n媒体路径在 FilePath，完整聊天记录在 RecordItem。",
             "nullable": true
           },
-          "record_item": {
+          "recordItem": {
             "type": "string",
             "description": "聊天记录（appmsg type=19）的完整 XML（recorditem 内容）。\r\nContent 只放预览文本，完整聊天记录在这里；非聊天记录消息为空。",
             "nullable": true
           },
-          "quote_username": {
+          "quoteUsername": {
             "type": "string",
             "description": "引用消息：被引用人的 username（原生 refermsg/fromusr；群引用时可能是群 id）。\r\n非引用消息为空。",
             "nullable": true
           },
-          "quote_title": {
+          "quoteTitle": {
             "type": "string",
             "description": "引用消息：被引用人的显示名（refermsg/displayname），可能为空。",
             "nullable": true
           },
-          "quote_content": {
+          "quoteContent": {
             "type": "string",
             "description": "引用消息：被引用内容。已按 refermsg/type 转成可读文本\r\n（[图片]/[表情]/[视频]/[语音]/[链接] ...），不是原生 XML。",
             "nullable": true
           },
-          "quote_type": {
+          "quoteType": {
             "type": "string",
             "description": "引用消息：被引用消息的原生类型（refermsg/type），如 1/3/34/49/57。",
             "nullable": true
           },
-          "quote_server_id": {
+          "quoteServerId": {
             "type": "string",
             "description": "引用消息：被引用消息的 server_id（refermsg/svrid），用字符串承接避免整数溢出。",
             "nullable": true
           },
-          "quote_thumb_url": {
+          "quoteThumbUrl": {
             "type": "string",
             "description": "引用消息：引用链接的缩略图 URL（仅被引用内容是链接时有值）。",
             "nullable": true
           },
-          "quote_voice_length": {
+          "quoteVoiceLength": {
             "type": "integer",
             "description": "引用消息：引用语音时长（毫秒），仅 refermsg/type=34 有值。",
             "format": "int32",
             "nullable": true
           },
-          "message_time": {
+          "messageTime": {
             "type": "string",
             "description": "微信消息发生时间,仅精确到分钟 ,取自微信，可能为空！（UIA 路径）\r\nDatabase Read 请同时填 WeChatAuto.Models.WeChatMessage.MsgCreateTime。",
             "nullable": true
           },
-          "msg_create_time": {
+          "msgCreateTime": {
             "type": "integer",
             "description": "原生消息时间，对应 Msg_*.create_time，unix 秒。UIA 写入时可为 0。\r\n与 WeChatAuto.Models.WeChatMessage.CreateTime（SDK 写入时间）不是同一字段。",
             "format": "int64"
           },
-          "file_path": {
+          "filePath": {
             "type": "string",
             "description": "当消息为图片、文件、视频时，保存在磁盘位置.\r\n原生消息表无此列，来自资源库或下载路径。\r\n\r\n首轮仅文字模式下，历史图片/文件/视频不解析、不解密，FilePath 为空且\r\nWeChatAuto.Models.WeChatMessage.MediaSkipped = true，后续补路径任务不再处理这些历史行。",
             "nullable": true
           },
-          "media_skipped": {
+          "mediaSkipped": {
             "type": "boolean",
             "description": "首轮仅文字模式跳过的历史视觉媒体（图片/文件/视频）。\r\n用于让后续补齐 FilePath 的任务排除这些行；语音不走该标记。"
           },
@@ -6058,15 +6728,15 @@
             "description": "原生发送状态，对应 Msg_*.status。本机常见 3，其次 4 / 2；位含义未逐项核实。UIA 写入时可为 0。",
             "format": "int32"
           },
-          "is_self": {
+          "isSelf": {
             "type": "boolean",
             "description": "消息是否由自己发送"
           },
-          "is_bot_processed": {
+          "isBotProcessed": {
             "type": "boolean",
             "description": "消息是否被Bot处理"
           },
-          "create_time": {
+          "createTime": {
             "type": "string",
             "description": "消息被 SDK 写入时间.",
             "format": "date-time"
@@ -6078,31 +6748,31 @@
       "WeChatMessageWeChatNativeReadSection": {
         "type": "object",
         "properties": {
-          "sources_planned": {
+          "sourcesPlanned": {
             "type": "integer",
             "description": "计划读取的来源数；缺少任何可用来源时仍记为 1，以便明确报告失败。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_succeeded": {
+          "sourcesSucceeded": {
             "type": "integer",
             "description": "成功打开并完成查询的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_failed": {
+          "sourcesFailed": {
             "type": "integer",
             "description": "打开或查询失败的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "rows_read": {
+          "rowsRead": {
             "type": "integer",
             "description": "已经扫描的原生行数，含最终被跳过的行。",
             "format": "int64",
             "readOnly": true
           },
-          "rows_skipped": {
+          "rowsSkipped": {
             "type": "integer",
             "description": "因无法解码或解析而没有返回的数据行数。",
             "format": "int64",
@@ -6117,13 +6787,13 @@
             "nullable": true,
             "readOnly": true
           },
-          "suppressed_issue_count": {
+          "suppressedIssueCount": {
             "type": "integer",
             "description": "因问题明细上限而未保留的条数。",
             "format": "int32",
             "readOnly": true
           },
-          "is_requested": {
+          "isRequested": {
             "type": "boolean",
             "description": "该类别是否由调用方请求。",
             "readOnly": true
@@ -6131,7 +6801,7 @@
           "state": {
             "$ref": "#/components/schemas/WeChatNativeReadSectionState"
           },
-          "is_complete": {
+          "isComplete": {
             "type": "boolean",
             "description": "是否所有来源和行均成功读取。",
             "readOnly": true
@@ -6152,13 +6822,13 @@
       "WeChatNativeDataSnapshot": {
         "type": "object",
         "properties": {
-          "from_wechat": {
+          "fromWechat": {
             "type": "string",
             "description": "所属本机微信昵称。",
             "nullable": true,
             "readOnly": true
           },
-          "from_wechat_wx_id": {
+          "fromWechatWxId": {
             "type": "string",
             "description": "所属本机微信 wxid。",
             "nullable": true,
@@ -6176,7 +6846,7 @@
             "format": "date-time",
             "readOnly": true
           },
-          "requested_sections": {
+          "requestedSections": {
             "$ref": "#/components/schemas/WeChatNativeReadSections"
           },
           "contacts": {
@@ -6188,10 +6858,10 @@
           "moments": {
             "$ref": "#/components/schemas/WeChatNativeMomentsReadSection"
           },
-          "wallet_notifications": {
+          "walletNotifications": {
             "$ref": "#/components/schemas/WeChatPayRecordWeChatNativeReadSection"
           },
-          "was_canceled": {
+          "wasCanceled": {
             "type": "boolean",
             "description": "本次调用是否因取消令牌而提前结束。",
             "readOnly": true
@@ -6199,7 +6869,7 @@
           "state": {
             "$ref": "#/components/schemas/WeChatNativeReadSnapshotState"
           },
-          "is_complete": {
+          "isComplete": {
             "type": "boolean",
             "description": "是否所有请求的类别都完整。",
             "readOnly": true
@@ -6208,34 +6878,461 @@
         "additionalProperties": false,
         "description": "一次显式原生读取的完整内存结果。"
       },
+      "WeChatNativeGroupActiveUsersResult": {
+        "type": "object",
+        "properties": {
+          "fromWechat": {
+            "type": "string",
+            "description": "所属本机微信昵称。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "fromWechatWxId": {
+            "type": "string",
+            "description": "所属本机微信 wxid。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupWxId": {
+            "type": "string",
+            "description": "群 username（稳定标识，如 `123@chatroom`）。群名解析失败时为空。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupDisplayName": {
+            "type": "string",
+            "description": "群显示名（备注优先）。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupRemark": {
+            "type": "string",
+            "description": "群备注。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupNickName": {
+            "type": "string",
+            "description": "群昵称。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "ownerWxId": {
+            "type": "string",
+            "description": "群主 wxid；原生库没有写时为空。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "asOf": {
+            "type": "string",
+            "description": "本次统计使用的基准时刻。",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "from": {
+            "type": "string",
+            "description": "请求的榜单起始时刻（包含）；null 表示从本机最早记录开始。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "to": {
+            "type": "string",
+            "description": "请求的榜单结束时刻（不包含）；null 表示到 WeChatAuto.NativeRead.WeChatNativeGroupActiveUsersResult.AsOf 为止。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "observedFrom": {
+            "type": "string",
+            "description": "本机该群全部消息记录的最早时间（本机本地时区）；没有群消息记录时为 null。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "observedTo": {
+            "type": "string",
+            "description": "本机该群全部消息记录的最晚时间（本机本地时区）；没有群消息记录时为 null。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "hasLocalHistory": {
+            "type": "boolean",
+            "description": "本机是否有该群的任何消息记录（包括非文本和系统消息）。",
+            "readOnly": true
+          },
+          "state": {
+            "$ref": "#/components/schemas/WeChatNativeReadSnapshotState"
+          },
+          "wasCanceled": {
+            "type": "boolean",
+            "description": "本次调用是否因取消令牌而提前结束。",
+            "readOnly": true
+          },
+          "isComplete": {
+            "type": "boolean",
+            "description": "是否所有来源均读取成功且没有丢弃无法解析的文本消息。",
+            "readOnly": true
+          },
+          "topCount": {
+            "type": "integer",
+            "description": "本次使用的 TopCount。",
+            "format": "int32",
+            "readOnly": true
+          },
+          "includeSelf": {
+            "type": "boolean",
+            "description": "本次三个候选榜单是否包含当前账号自己。",
+            "readOnly": true
+          },
+          "includeZeroCount": {
+            "type": "boolean",
+            "description": "本次榜单是否包含文本消息数为 0 的成员。",
+            "readOnly": true
+          },
+          "includeTiedAtBoundary": {
+            "type": "boolean",
+            "description": "本次是否把第 TopCount 名的同分成员一起放进 TopActiveUsers。",
+            "readOnly": true
+          },
+          "rowsRead": {
+            "type": "integer",
+            "description": "本次读取的原生消息行数（含最终跳过的行）。",
+            "format": "int64",
+            "readOnly": true
+          },
+          "rowsSkipped": {
+            "type": "integer",
+            "description": "窗口内因发送者无法解析而没有计入成员的文本消息行数。",
+            "format": "int64",
+            "readOnly": true
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeReadIssue"
+            },
+            "description": "问题明细。最多保留 100 条，其余数量见 WeChatAuto.NativeRead.WeChatNativeGroupActiveUsersResult.SuppressedIssueCount。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "suppressedIssueCount": {
+            "type": "integer",
+            "description": "因问题明细上限而未保留的条数。",
+            "format": "int32",
+            "readOnly": true
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeGroupMemberActivity"
+            },
+            "description": "窗口内全部当前成员的文本发言统计（含当前账号自己）。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "activeUsers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeGroupMemberActivity"
+            },
+            "description": "参与排名的成员，已按文本消息数从高到低排序并带 WeChatAuto.NativeRead.WeChatNativeGroupMemberActivity.Rank。\r\n默认只含文本消息数大于 0 的成员；同分同名次。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "topActiveUsers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeGroupMemberActivity"
+            },
+            "description": "截取后的前 TopCount 名；IncludeTiedAtBoundary 为 true 时可能多于 TopCount 条。",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "群成员文本发言活跃用户榜结果。\r\n\r\n只代表本机原生库里当前可读的群消息，不代表微信云端或建群以来的完整历史；\r\n窗口内没有消息或群没有任何本机记录时，榜单为空但状态仍可能是 Complete。"
+      },
+      "WeChatNativeGroupActivityResult": {
+        "type": "object",
+        "properties": {
+          "fromWechat": {
+            "type": "string",
+            "description": "所属本机微信昵称。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "fromWechatWxId": {
+            "type": "string",
+            "description": "所属本机微信 wxid。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupWxId": {
+            "type": "string",
+            "description": "群 username（稳定标识，如 `123@chatroom`）。群名解析失败时为空。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupDisplayName": {
+            "type": "string",
+            "description": "群显示名（备注优先）。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupRemark": {
+            "type": "string",
+            "description": "群备注。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupNickName": {
+            "type": "string",
+            "description": "群昵称。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "ownerWxId": {
+            "type": "string",
+            "description": "群主 wxid；原生库没有写时为空。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "asOf": {
+            "type": "string",
+            "description": "本次统计使用的基准时刻。",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "observedFrom": {
+            "type": "string",
+            "description": "本机该群全部消息记录的最早时间（本机本地时区）；没有群消息记录时为 null。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "observedTo": {
+            "type": "string",
+            "description": "本机该群全部消息记录的最晚时间（本机本地时区）；没有群消息记录时为 null。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "hasLocalHistory": {
+            "type": "boolean",
+            "description": "本机是否有该群的任何消息记录（包括非文本和系统消息）。",
+            "readOnly": true
+          },
+          "state": {
+            "$ref": "#/components/schemas/WeChatNativeReadSnapshotState"
+          },
+          "wasCanceled": {
+            "type": "boolean",
+            "description": "本次调用是否因取消令牌而提前结束。",
+            "readOnly": true
+          },
+          "isComplete": {
+            "type": "boolean",
+            "description": "是否所有来源均读取成功且没有丢弃无法解析的文本消息。",
+            "readOnly": true
+          },
+          "lowActivityThreshold": {
+            "type": "integer",
+            "description": "本次使用的「发言才 N 条」阈值。",
+            "format": "int32",
+            "readOnly": true
+          },
+          "inactiveMonths": {
+            "type": "integer",
+            "description": "本次使用的「近 M 个月」月份数。",
+            "format": "int32",
+            "readOnly": true
+          },
+          "includeSelf": {
+            "type": "boolean",
+            "description": "三个候选列表是否包含当前账号自己。",
+            "readOnly": true
+          },
+          "rowsRead": {
+            "type": "integer",
+            "description": "本次读取的原生消息行数（含最终跳过的行）。",
+            "format": "int64",
+            "readOnly": true
+          },
+          "rowsSkipped": {
+            "type": "integer",
+            "description": "因发送者无法解析而没有计入成员的文本消息行数。",
+            "format": "int64",
+            "readOnly": true
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeReadIssue"
+            },
+            "description": "问题明细。最多保留 100 条，其余数量见 WeChatAuto.NativeRead.WeChatNativeGroupActivityResult.SuppressedIssueCount。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "suppressedIssueCount": {
+            "type": "integer",
+            "description": "因问题明细上限而未保留的条数。",
+            "format": "int32",
+            "readOnly": true
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeGroupMemberActivity"
+            },
+            "description": "读取到的全部当前成员（含当前账号自己）。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "neverSpokeMembers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeGroupMemberActivity"
+            },
+            "description": "本机群消息记录中文本消息数为 0 的成员。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "lowActivityMembers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeGroupMemberActivity"
+            },
+            "description": "文本消息数大于 0 且不超过 WeChatAuto.NativeRead.WeChatNativeGroupActivityResult.LowActivityThreshold 的成员。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "inactiveMembers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeChatNativeGroupMemberActivity"
+            },
+            "description": "最后一条文本消息早于 `AsOf` 往前推 WeChatAuto.NativeRead.WeChatNativeGroupActivityResult.InactiveMonths 个月，或从未发过文本的成员。",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "按群统计当前成员的文本发言结果。\r\n\r\n结果只代表本机原生库里当前可读的群消息，不代表微信云端或建群以来的完整历史。\r\n群聊天记录被清理、换设备、只同步了部分历史时，结果可能不完整。"
+      },
+      "WeChatNativeGroupMemberActivity": {
+        "type": "object",
+        "properties": {
+          "memberWxId": {
+            "type": "string",
+            "description": "成员的稳定标识（原生 username：wxid、自定义微信号或 @openim 形态）。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "displayName": {
+            "type": "string",
+            "description": "群内展示用名称：备注 > 群名片 > 昵称 > 微信号别名 > MemberWxId。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "remark": {
+            "type": "string",
+            "description": "联系人备注。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "nickName": {
+            "type": "string",
+            "description": "联系人昵称。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "alias": {
+            "type": "string",
+            "description": "微信号别名。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "groupNickname": {
+            "type": "string",
+            "description": "该成员在本群的群名片（原生 `chat_room.ext_buffer`）。",
+            "nullable": true,
+            "readOnly": true
+          },
+          "isSelf": {
+            "type": "boolean",
+            "description": "是否为调用方当前登录的账号。",
+            "readOnly": true
+          },
+          "isOwner": {
+            "type": "boolean",
+            "description": "是否为当前群主。",
+            "readOnly": true
+          },
+          "inContact": {
+            "type": "boolean",
+            "description": "当前联系人表里是否还能找到该成员；非好友成员可能为 false。",
+            "readOnly": true
+          },
+          "textMessageCount": {
+            "type": "integer",
+            "description": "在本机群消息记录中发出的文本消息条数（`local_type = 1`）。",
+            "format": "int64",
+            "readOnly": true
+          },
+          "firstTextAt": {
+            "type": "string",
+            "description": "本机记录中第一条文本消息时间（本机本地时区）；没有文本消息时为 null。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "lastTextAt": {
+            "type": "string",
+            "description": "本机记录中最后一条文本消息时间（本机本地时区）；没有文本消息时为 null。",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "rank": {
+            "type": "integer",
+            "description": "活跃用户榜名次（从 1 开始）；未参与排名时为 0。\r\n文本消息数相同的成员名次相同，下一个名次会跳过并列人数（例如 1、2、2、4）。",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "群内一名当前成员的文本发言统计。"
+      },
       "WeChatNativeMomentsReadSection": {
         "type": "object",
         "properties": {
-          "sources_planned": {
+          "sourcesPlanned": {
             "type": "integer",
             "description": "计划读取的来源数；缺少任何可用来源时仍记为 1，以便明确报告失败。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_succeeded": {
+          "sourcesSucceeded": {
             "type": "integer",
             "description": "成功打开并完成查询的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_failed": {
+          "sourcesFailed": {
             "type": "integer",
             "description": "打开或查询失败的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "rows_read": {
+          "rowsRead": {
             "type": "integer",
             "description": "已经扫描的原生行数，含最终被跳过的行。",
             "format": "int64",
             "readOnly": true
           },
-          "rows_skipped": {
+          "rowsSkipped": {
             "type": "integer",
             "description": "因无法解码或解析而没有返回的数据行数。",
             "format": "int64",
@@ -6250,13 +7347,13 @@
             "nullable": true,
             "readOnly": true
           },
-          "suppressed_issue_count": {
+          "suppressedIssueCount": {
             "type": "integer",
             "description": "因问题明细上限而未保留的条数。",
             "format": "int32",
             "readOnly": true
           },
-          "is_requested": {
+          "isRequested": {
             "type": "boolean",
             "description": "该类别是否由调用方请求。",
             "readOnly": true
@@ -6264,7 +7361,7 @@
           "state": {
             "$ref": "#/components/schemas/WeChatNativeReadSectionState"
           },
-          "is_complete": {
+          "isComplete": {
             "type": "boolean",
             "description": "是否所有来源和行均成功读取。",
             "readOnly": true
@@ -6278,7 +7375,7 @@
             "nullable": true,
             "readOnly": true
           },
-          "referenced_posts": {
+          "referencedPosts": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WeChatSnsPost"
@@ -6330,7 +7427,7 @@
             "description": "非正文的诊断信息；可能含本机路径，不应把整条诊断当作公开报告内容。",
             "nullable": true
           },
-          "local_id": {
+          "localId": {
             "type": "integer",
             "description": "如问题对应一条原生消息，则为该消息的会话内 local_id。",
             "format": "int64",
@@ -6348,49 +7445,53 @@
       },
       "WeChatNativeReadSectionState": {
         "enum": [
-          "NotRequested",
-          "Complete",
-          "Partial",
-          "Failed",
-          "Canceled"
+          0,
+          1,
+          2,
+          3,
+          4
         ],
-        "type": "string",
-        "description": "单个数据类别的读取状态。"
+        "type": "integer",
+        "description": "单个数据类别的读取状态。",
+        "format": "int32"
       },
       "WeChatNativeReadSections": {
         "enum": [
-          "None",
-          "Contacts",
-          "Messages",
-          "Moments",
-          "WalletNotifications",
-          "All"
+          0,
+          1,
+          2,
+          4,
+          8,
+          15
         ],
-        "type": "string",
-        "description": "一次原生分析读取要返回的数据类别。\r\n\r\n这些类别来自原生数据库的当前可用数据，不是中间表已有的行，也不表示微信云端历史。"
+        "type": "integer",
+        "description": "一次原生分析读取要返回的数据类别。\r\n\r\n这些类别来自原生数据库的当前可用数据，不是中间表已有的行，也不表示微信云端历史。",
+        "format": "int32"
       },
       "WeChatNativeReadSnapshotState": {
         "enum": [
-          "Complete",
-          "Partial",
-          "Failed",
-          "Canceled"
+          0,
+          1,
+          2,
+          3
         ],
-        "type": "string",
-        "description": "一次组合读取的整体状态。"
+        "type": "integer",
+        "description": "一次组合读取的整体状态。",
+        "format": "int32"
       },
       "WeChatNativeReadStage": {
         "enum": [
-          "Preparing",
-          "Contacts",
-          "Messages",
-          "Moments",
-          "WalletNotifications",
-          "Completed",
-          "Canceled"
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
         ],
-        "type": "string",
-        "description": "原生读取当前所处的阶段。"
+        "type": "integer",
+        "description": "原生读取当前所处的阶段。",
+        "format": "int32"
       },
       "WeChatPayRecord": {
         "type": "object",
@@ -6400,17 +7501,17 @@
             "description": "中间表自增主键。",
             "format": "int32"
           },
-          "from_wechat": {
+          "fromWechat": {
             "type": "string",
             "description": "所属微信账号昵称（多号聚合用）。",
             "nullable": true
           },
-          "from_wechat_wx_id": {
+          "fromWechatWxId": {
             "type": "string",
             "description": "所属微信账号 wxid。",
             "nullable": true
           },
-          "pay_username": {
+          "payUsername": {
             "type": "string",
             "description": "收款服务号 username，如 `gh_3dfda90e39d6`（微信支付）。",
             "nullable": true
@@ -6420,22 +7521,22 @@
             "description": "消息分片：`1000 + N` 对应 `biz_message_N.db`。",
             "format": "int32"
           },
-          "local_id": {
+          "localId": {
             "type": "integer",
             "description": "原生 `local_id`。",
             "format": "int64"
           },
-          "server_id": {
+          "serverId": {
             "type": "integer",
             "description": "原生 `server_id`；可能为 0。",
             "format": "int64"
           },
-          "sort_seq": {
+          "sortSeq": {
             "type": "integer",
             "description": "原生 `sort_seq`，增量水位。",
             "format": "int64"
           },
-          "msg_create_time": {
+          "msgCreateTime": {
             "type": "integer",
             "description": "原生 `create_time`（Unix 秒），业务时间。",
             "format": "int64"
@@ -6450,7 +7551,7 @@
             "description": "`personal_qr` / `payment` / `refund` / `other`。",
             "nullable": true
           },
-          "amount_fen": {
+          "amountFen": {
             "type": "integer",
             "description": "金额（分），始终为正；方向看 WeChatAuto.Models.WeChatPayRecord.Direction。",
             "format": "int64"
@@ -6460,7 +7561,7 @@
             "description": "原始标题，如「个人收款码到账¥0.01」。",
             "nullable": true
           },
-          "counterparty_name": {
+          "counterpartyName": {
             "type": "string",
             "description": "对方显示名；个人收款码到账为空。",
             "nullable": true
@@ -6470,18 +7571,18 @@
             "description": "付款方备注/付款内容/转账备注（如 `sdk_vip`）。\r\n\r\n付款消息取 `付款内容`；商户/转账收款取 `转账备注`/`转账说明`。\r\n个人收款码到账的 XML 没有付款方备注，保持为空。",
             "nullable": true
           },
-          "transaction_id": {
+          "transactionId": {
             "type": "string",
             "description": "原生交易号；个人收款码到账/收款助手通知为空。",
             "nullable": true
           },
-          "daily_seq": {
+          "dailySeq": {
             "type": "integer",
             "description": "「今日第 N 笔收款」；仅个人收款码到账有值。",
             "format": "int32",
             "nullable": true
           },
-          "daily_total_fen": {
+          "dailyTotalFen": {
             "type": "integer",
             "description": "「今日共计 ¥X」；仅个人收款码到账有值。",
             "format": "int64",
@@ -6492,36 +7593,36 @@
             "description": "`success` / `refunded` / `unknown`；失败/待支付不进表。",
             "nullable": true
           },
-          "dedup_key": {
+          "dedupKey": {
             "type": "string",
             "description": "业务去重键：`s:server_id` 或 `l:shard:local_id`。",
             "nullable": true
           },
-          "needs_review": {
+          "needsReview": {
             "type": "boolean",
             "description": "账户/金额识别不确定时为 true，便于人工复核。"
           },
-          "parser_version": {
+          "parserVersion": {
             "type": "string",
             "description": "解析器版本，便于模板变化后重解析。",
             "nullable": true
           },
-          "raw_xml_hash": {
+          "rawXmlHash": {
             "type": "string",
             "description": "原始 XML 的 SHA-256，用于变化检测（不存原文也能判断）。",
             "nullable": true
           },
-          "raw_xml": {
+          "rawXml": {
             "type": "string",
             "description": "原始 XML；默认不存，配置开启后写入。",
             "nullable": true
           },
-          "create_time": {
+          "createTime": {
             "type": "string",
             "description": "中间表写入时间。",
             "format": "date-time"
           },
-          "update_time": {
+          "updateTime": {
             "type": "string",
             "description": "中间表更新时间。",
             "format": "date-time"
@@ -6533,31 +7634,31 @@
       "WeChatPayRecordWeChatNativeReadSection": {
         "type": "object",
         "properties": {
-          "sources_planned": {
+          "sourcesPlanned": {
             "type": "integer",
             "description": "计划读取的来源数；缺少任何可用来源时仍记为 1，以便明确报告失败。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_succeeded": {
+          "sourcesSucceeded": {
             "type": "integer",
             "description": "成功打开并完成查询的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "sources_failed": {
+          "sourcesFailed": {
             "type": "integer",
             "description": "打开或查询失败的来源数。",
             "format": "int32",
             "readOnly": true
           },
-          "rows_read": {
+          "rowsRead": {
             "type": "integer",
             "description": "已经扫描的原生行数，含最终被跳过的行。",
             "format": "int64",
             "readOnly": true
           },
-          "rows_skipped": {
+          "rowsSkipped": {
             "type": "integer",
             "description": "因无法解码或解析而没有返回的数据行数。",
             "format": "int64",
@@ -6572,13 +7673,13 @@
             "nullable": true,
             "readOnly": true
           },
-          "suppressed_issue_count": {
+          "suppressedIssueCount": {
             "type": "integer",
             "description": "因问题明细上限而未保留的条数。",
             "format": "int32",
             "readOnly": true
           },
-          "is_requested": {
+          "isRequested": {
             "type": "boolean",
             "description": "该类别是否由调用方请求。",
             "readOnly": true
@@ -6586,7 +7687,7 @@
           "state": {
             "$ref": "#/components/schemas/WeChatNativeReadSectionState"
           },
-          "is_complete": {
+          "isComplete": {
             "type": "boolean",
             "description": "是否所有来源和行均成功读取。",
             "readOnly": true
@@ -6612,12 +7713,12 @@
             "description": "自定义主键，自增。",
             "format": "int32"
           },
-          "from_wechat": {
+          "fromWechat": {
             "type": "string",
             "description": "此记录属于哪个微信昵称（多号聚合）。",
             "nullable": true
           },
-          "from_wechat_wx_id": {
+          "fromWechatWxId": {
             "type": "string",
             "description": "此记录属于哪个微信 wxid（多号聚合）。",
             "nullable": true
@@ -6627,32 +7728,32 @@
             "description": "所属动态 tid（有符号，与 WeChatAuto.Models.WeChatSnsPost.Tid 相同）。",
             "format": "int64"
           },
-          "tid_unsigned": {
+          "tidUnsigned": {
             "type": "string",
             "description": "所属动态 tid 的无符号十进制，便于对照 XML。",
             "nullable": true
           },
-          "comment_id": {
+          "commentId": {
             "type": "integer",
             "description": "评论 id，对应 XML <comment_id> / protobuf field 10。\r\n有包时以 protobuf 为准。",
             "format": "int64"
           },
-          "user_name": {
+          "userName": {
             "type": "string",
             "description": "评论人 username，对应 XML <username> / protobuf field 1；有包时以 protobuf 为准。",
             "nullable": true
           },
-          "nick_name": {
+          "nickName": {
             "type": "string",
             "description": "评论人显示名。XML / protobuf 已有 nickname（protobuf field 3，有包时以包为准）；\r\n写入中间表时按 WeChatAuto.Models.WeChatSnsComment.UserName 查 Contact，Remark 优先，空则保留来源昵称。",
             "nullable": true
           },
-          "to_user_name": {
+          "toUserName": {
             "type": "string",
             "description": "评论对象 username，对应 protobuf field 2；无包时可能为空（XML 条目不一定带此字段）。",
             "nullable": true
           },
-          "to_nick_name": {
+          "toNickName": {
             "type": "string",
             "description": "评论对象显示名，对应 protobuf field 4；无包时可能为空。写入时可再按 Contact 补。",
             "nullable": true
@@ -6667,32 +7768,32 @@
             "description": "条目类型。本表来自评论名单，应为 2。对应 XML <type> / protobuf field 5；有包时以 protobuf 为准。",
             "format": "int32"
           },
-          "create_time": {
+          "createTime": {
             "type": "integer",
             "description": "评论时间，unix 秒。对应 XML <create_time> / protobuf field 7；有包时以 protobuf 为准。",
             "format": "int64"
           },
-          "ref_comment_id": {
+          "refCommentId": {
             "type": "integer",
             "description": "父评 id，对应 XML <ref_comment_id>；0 表示不是回复。完整 ref 包若带 comment_id，以包为准。",
             "format": "int64"
           },
-          "ref_user_name": {
+          "refUserName": {
             "type": "string",
             "description": "父评作者 username，对应 XML <ref_username>；完整 ref 包（field 1）优先。",
             "nullable": true
           },
-          "ref_content": {
+          "refContent": {
             "type": "string",
             "description": "父评正文。仅当 serialized_ref_buf 为完整包（field 8）时能填；XML 名单本身不含父评正文。",
             "nullable": true
           },
-          "comment_flag": {
+          "commentFlag": {
             "type": "integer",
             "description": "标志，对应 XML <comment_flag> / protobuf field 15；有包时以 protobuf 为准。位含义未逐项核实。",
             "format": "int64"
           },
-          "is_deleted": {
+          "isDeleted": {
             "type": "integer",
             "description": "是否已删，对应 XML <b_deleted>。",
             "format": "int32"
@@ -6709,12 +7810,12 @@
             "description": "自定义主键，自增。",
             "format": "int32"
           },
-          "from_wechat": {
+          "fromWechat": {
             "type": "string",
             "description": "此记录属于哪个微信昵称（多号聚合）。",
             "nullable": true
           },
-          "from_wechat_wx_id": {
+          "fromWechatWxId": {
             "type": "string",
             "description": "此记录属于哪个微信 wxid（多号聚合）。",
             "nullable": true
@@ -6724,32 +7825,32 @@
             "description": "所属动态 tid（有符号，与 WeChatAuto.Models.WeChatSnsPost.Tid 相同）。",
             "format": "int64"
           },
-          "tid_unsigned": {
+          "tidUnsigned": {
             "type": "string",
             "description": "所属动态 tid 的无符号十进制，便于对照 XML。",
             "nullable": true
           },
-          "comment_id": {
+          "commentId": {
             "type": "integer",
             "description": "点赞条目 id，对应 XML <comment_id> / protobuf field 10。\r\n有包时以 protobuf 为准。",
             "format": "int64"
           },
-          "user_name": {
+          "userName": {
             "type": "string",
             "description": "点赞人 username，对应 XML <username> / protobuf field 1；有包时以 protobuf 为准。",
             "nullable": true
           },
-          "nick_name": {
+          "nickName": {
             "type": "string",
             "description": "点赞人显示名。XML / protobuf 已有 nickname（protobuf field 3，有包时以包为准）；\r\n写入中间表时按 WeChatAuto.Models.WeChatSnsLike.UserName 查 Contact，Remark 优先，空则保留来源昵称。",
             "nullable": true
           },
-          "create_time": {
+          "createTime": {
             "type": "integer",
             "description": "点赞时间，unix 秒。对应 XML <create_time> / protobuf field 7；有包时以 protobuf 为准。",
             "format": "int64"
           },
-          "comment_flag": {
+          "commentFlag": {
             "type": "integer",
             "description": "标志，对应 XML <comment_flag> / protobuf field 15；有包时以 protobuf 为准。位含义未逐项核实。",
             "format": "int64"
@@ -6766,12 +7867,12 @@
             "description": "自定义主键，自增。",
             "format": "int32"
           },
-          "from_wechat": {
+          "fromWechat": {
             "type": "string",
             "description": "此记录属于哪个微信昵称（多号聚合）。",
             "nullable": true
           },
-          "from_wechat_wx_id": {
+          "fromWechatWxId": {
             "type": "string",
             "description": "此记录属于哪个微信 wxid（多号聚合）。",
             "nullable": true
@@ -6781,47 +7882,47 @@
             "description": "动态 id，对应 SnsTimeLine.tid（有符号 INTEGER，与原生库 JOIN 用这个值）。\r\nXML 里的 <id> / <tid> 是同一值的无符号十进制，见 WeChatAuto.Models.WeChatSnsPost.TidUnsigned。",
             "format": "int64"
           },
-          "tid_unsigned": {
+          "tidUnsigned": {
             "type": "string",
             "description": "动态 id 的无符号十进制字符串，便于对照 XML 与展示。\r\n写入时按 unchecked((ulong)Tid).ToString() 计算。",
             "nullable": true
           },
-          "user_name": {
+          "userName": {
             "type": "string",
             "description": "发布者 username，对应 SnsTimeLine.user_name / XML <username>。",
             "nullable": true
           },
-          "nick_name": {
+          "nickName": {
             "type": "string",
             "description": "发布者显示名。XML LocalExtraInfo 已有 nickname；\r\n写入中间表时按 WeChatAuto.Models.WeChatSnsPost.UserName 查 Contact，Remark 优先，空则保留来源昵称。",
             "nullable": true
           },
-          "create_time": {
+          "createTime": {
             "type": "integer",
             "description": "发布时间，unix 秒。以 XML <createTime> 为准；\r\n若 pack_info_buf protobuf field 2 有值，可作校对（本机与 XML 相同或早 1～2 秒）。",
             "format": "int64"
           },
-          "content_type": {
+          "contentType": {
             "type": "integer",
             "description": "动态形态，对应 XML ContentObject/type。\r\n已知：1 图片，2 纯文字，3 链接/分享，4 音乐（样本少），5 App/音乐分享（样本少），\r\n7/15 视频（未按文件坐实），28 视频号动态，30 未核实，34 视频号直播，54 Live Photo。\r\n不要用「某标签在不在」判断类型。",
             "format": "int32"
           },
-          "content_desc": {
+          "contentDesc": {
             "type": "string",
             "description": "正文，对应 XML <contentDesc>；纯图片/视频可能为空。",
             "nullable": true
           },
-          "like_flag": {
+          "likeFlag": {
             "type": "integer",
             "description": "我是否赞过，对应 XML <like_flag>（1 = 是）。",
             "format": "int32"
           },
-          "like_count": {
+          "likeCount": {
             "type": "integer",
             "description": "点赞人数，写入时按 like_user_list 条数填入，便于单表阅读。",
             "format": "int32"
           },
-          "comment_count": {
+          "commentCount": {
             "type": "integer",
             "description": "评论条数，写入时按 comment_user_list 条数填入，便于单表阅读。",
             "format": "int32"
@@ -6831,12 +7932,12 @@
             "description": "原生 content 的 XML 快照（含媒体列表等）。\r\n点赞 / 评论已拆到另外两张中间表，查询互动不必再解析本字段。",
             "nullable": true
           },
-          "content_hash": {
+          "contentHash": {
             "type": "string",
             "description": "WeChatAuto.Models.WeChatSnsPost.Content 的 SHA256（小写十六进制）。用于增量同步时判断旧帖是否被改写：\r\n            SnsTimeLine 没有更新时间列，点赞/评论/编辑都会改写 content。\r\n            为空表示该行是早期版本写入、尚未计算，下次同步会重算。",
             "nullable": true
           },
-          "is_deleted": {
+          "isDeleted": {
             "type": "boolean",
             "description": "原生库里这条动态已经不存在（被作者删除 / 缓存清理）。软删除，保留历史与互动数据。\r\n再次出现在 SnsTimeLine 时会自动改回 false。",
             "nullable": true
@@ -6851,107 +7952,107 @@
             "description": "链接/分享卡片的描述，对应 XML ContentObject/description。",
             "nullable": true
           },
-          "content_url": {
+          "contentUrl": {
             "type": "string",
             "description": "链接/分享卡片的跳转地址，对应 XML ContentObject/contentUrl。",
             "nullable": true
           },
-          "poi_city": {
+          "poiCity": {
             "type": "string",
             "description": "位置的城市名，对应 XML location@city（原生多数行只有空的 location 占位节点）。\r\n经纬度见 WeChatAuto.Models.WeChatSnsPost.LocationLatitude / WeChatAuto.Models.WeChatSnsPost.LocationLongitude。",
             "nullable": true
           },
-          "location_latitude": {
+          "locationLatitude": {
             "type": "number",
             "description": "位置纬度，取 XML location@latitude 原值。<b>注意</b>：本机实测微信把经纬度放反了\r\n（北京记录为 latitude=116.5 / longitude=39.76），这里保留原值不做交换，避免二次解释出错。",
             "format": "double"
           },
-          "location_longitude": {
+          "locationLongitude": {
             "type": "number",
             "description": "位置经度，取 XML location@longitude 原值（同上，可能被微信放反）。",
             "format": "double"
           },
-          "source_user_name": {
+          "sourceUserName": {
             "type": "string",
             "description": "转发来源 username，对应 XML TimelineObject/sourceUserName（本机多为空）。",
             "nullable": true
           },
-          "source_nick_name": {
+          "sourceNickName": {
             "type": "string",
             "description": "转发来源显示名，对应 XML TimelineObject/sourceNickName。",
             "nullable": true
           },
-          "public_user_name": {
+          "publicUserName": {
             "type": "string",
             "description": "公众号相关：XML TimelineObject/publicUserName（本机 111 条有值）。",
             "nullable": true
           },
-          "public_brand_contact_type": {
+          "publicBrandContactType": {
             "type": "integer",
             "description": "公众号相关：XML TimelineObject/publicBrandContactType。",
             "format": "int32"
           },
-          "is_private": {
+          "isPrivate": {
             "type": "boolean",
             "description": "是否私密（仅自己可见），对应 XML TimelineObject/private ≠ 0。",
             "nullable": true
           },
-          "is_top": {
+          "isTop": {
             "type": "boolean",
             "description": "是否置顶，对应 XML TimelineObject/isTop ≠ 0。",
             "nullable": true
           },
-          "sight_folded": {
+          "sightFolded": {
             "type": "boolean",
             "description": "是否被折叠，对应 XML TimelineObject/sightFolded ≠ 0。",
             "nullable": true
           },
-          "show_flag": {
+          "showFlag": {
             "type": "integer",
             "description": "展示位标志，对应 XML TimelineObject/showFlag 原值。",
             "format": "int32"
           },
-          "finder_kind": {
+          "finderKind": {
             "type": "integer",
             "description": "视频号形态：0 = 普通朋友圈动态，1 = 视频号动态（ContentObject/finderFeed），\r\n2 = 视频号直播（ContentObject/finderLive）。",
             "format": "int32"
           },
-          "finder_id": {
+          "finderId": {
             "type": "string",
             "description": "视频号的 objectId 或直播的 finderLiveID。",
             "nullable": true
           },
-          "finder_nick_name": {
+          "finderNickName": {
             "type": "string",
             "description": "视频号/直播的作者昵称。",
             "nullable": true
           },
-          "finder_username": {
+          "finderUsername": {
             "type": "string",
             "description": "视频号/直播的作者 username（@finder 后缀）。",
             "nullable": true
           },
-          "finder_desc": {
+          "finderDesc": {
             "type": "string",
             "description": "视频号/直播的文案描述。",
             "nullable": true
           },
-          "finder_url": {
+          "finderUrl": {
             "type": "string",
             "description": "视频号媒体文件链接：XML `ContentObject/finderFeed/mediaList/media/url`。\r\n带 `token/encfilekey` 的 CDN 直链，会过期；实测脱离微信客户端直接请求返回 400，\r\n仅作留档 / 后续研究，不保证可下载。直播（finderLive）没有播放直链，本字段为空。",
             "nullable": true
           },
-          "finder_cover_url": {
+          "finderCoverUrl": {
             "type": "string",
             "description": "视频号/直播封面链接：`finderFeed/mediaList/media/thumbUrl` 或\r\n`finderLive/media/coverUrl`。实测为明文 JPEG，可直接下载。",
             "nullable": true
           },
-          "finder_nonce_id": {
+          "finderNonceId": {
             "type": "string",
             "description": "视频号 nonceId：`objectNonceId` / `finderNonceID`，留作以后拼接页面链接。",
             "nullable": true
           },
-          "media_count": {
+          "mediaCount": {
             "type": "integer",
             "description": "本条动态的媒体数量（ContentObject/mediaList/media 个数），明细见 wechat_sns_media。",
             "format": "int32"
@@ -6983,13 +8084,10 @@
   },
   "security": [
     {
-      "ApiKey": []
+      "ApiKey": [ ]
     }
   ],
   "tags": [
-    {
-      "name": "Stream"
-    },
     {
       "name": "Clients"
     },
@@ -7009,10 +8107,19 @@
       "name": "Messages"
     },
     {
+      "name": "MessageStream"
+    },
+    {
       "name": "Moments"
     },
     {
+      "name": "NativeRead"
+    },
+    {
       "name": "Navigation"
+    },
+    {
+      "name": "Pay"
     },
     {
       "name": "Window"

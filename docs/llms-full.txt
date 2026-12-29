@@ -1244,7 +1244,7 @@ availability: vip
     POST /api/v1/clients/{clientId}/database/query
     请求体为 SQL 字符串（字段名以 Swagger 为准）。只允许 SELECT（含 WITH ... SELECT），不会自动追加当前微信号条件。
 
-### Native Read 原生分析直读（5）
+### Native Read 原生分析直读（7）
 
 适用范围: VIP
 availability: vip
@@ -1254,13 +1254,17 @@ availability: vip
     POST /api/v1/clients/{clientId}/native-read/messages
     POST /api/v1/clients/{clientId}/native-read/moments
     POST /api/v1/clients/{clientId}/native-read/wallet-notifications
+    POST /api/v1/clients/{clientId}/native-read/group-activity
+    POST /api/v1/clients/{clientId}/native-read/group-active-users
 
-- 一次性原生直读能力，适合年度总结中一次读取某个时间段。不要求 UseDatabaseRead，不依赖中间库、热更或零钱开关。固定 live-only SQLCipher 只读原生库，不创建 VSS/旁路副本，不写中间表或水位；不要当 /database 中间表接口使用。
+- 新的一次性直读能力，不要求 UseDatabaseRead，不依赖中间库、热更或旧零钱开关。固定 live-only SQLCipher 只读原生库，不创建 VSS/旁路副本，不写中间表或水位；不要当旧 /database 中间表接口使用。
 - analysis 请求字段 from/to 必填，ISO 8601 且带时区偏移，范围左闭右开；sections 可选 Contacts / Messages / Moments / WalletNotifications 的枚举名或逗号组合，默认 All，None 为 400。messages/moments/wallet-notifications 只需 from/to；contacts 无时间范围。
-- 成功为 200 和与进程内 API 同形的 snake_case 快照。即使 200 也必须检查整体 state / is_complete 和各类别状态；Complete 只表示本机可读来源未发现遗漏，不是云端全量历史，跨库也不是原子快照。部分来源失败时可能 state=Partial。
+- 成功为 200 和与进程内 API 同形的 snake_case 快照。即使 200 也必须检查整体 state / is_complete 和各类别状态；complete 只表示本机可读来源未发现遗漏，不是云端全量历史，跨库也不是原子快照。部分来源失败时可能 state=partial。
 - 联系人返回当前原生联系人（非历史好友）；普通消息只含私聊/群聊，不含公众号消息；不解密或返回媒体。朋友圈 posts 按动态时间筛选，likes/comments 还含范围内对旧动态的互动，父动态在 referenced_posts；零钱沿用既有通知口径，不是余额或完整账单，raw_xml 为空。
 - 单次 POST 读取完才返回，没有 HTTP 进度回调（进度条用进程内 ReadNative*Async 的 Action 参数）；客户端断开时 RequestAborted 传入 SDK。建议用于内嵌或本机受控调用，不要高频并发重扫。
 - 返回 schema 较多，实际字段以运行中 Swagger 的 NativeRead* / WeChatNative* 为准。
+- group-activity：按 group_name（群显示名，备注优先，必须完全一致）统计当前成员本机群消息里的 local_type=1 文本；请求可选 low_activity_threshold（默认 3）、inactive_months（默认 3）、include_self、as_of。返回 never_spoke_members / low_activity_members / inactive_members；HTTP 200 仍要检查 state / is_complete，群名不存在或重名时 state=Failed（issues 含 group_name_not_found / group_name_ambiguous）。
+- group-active-users：群成员活跃用户榜，按 group_name 和文本发言数量排名；请求可选 top_count（默认 10）、from、to、as_of、include_self、include_zero_count、include_tied_at_boundary。不传 from/to 统计本机全部留存，传了只统计 [from,to) 窗口（左闭右开）；返回 active_users（完整排名）和 top_active_users；同发言数同名次，默认不含自己、不含 0 条。
 
 ### Pay 零钱收付（6）
 
@@ -1362,7 +1366,7 @@ peers: 逗号分隔的 chat_username（好友 wxid 或 xxx@chatroom），直接�
 - 消息查询: GetChatMessages、GetRecentChatMessages、GetNewMessages、GetMaxSortSeq、SearchMessages、SearchAllMessages
 - 群查询: GetAllChatRooms、GetChatRoomWithShowName、GetChatRoomsWithShowName、GetRoomMembers、GetRoomMembersByShowName、GetChatRoomNotice、GetChatRoomsByLocalType（int 与枚举）
 - 朋友圈查询: GetSnsPost、GetSnsPosts、GetSnsPostsByDate、GetSnsPostsByUserName、GetSnsPostsByShowName
-- 原生分析直读: ReadNativeAnalysisDataAsync、ReadNativeContactsAsync、ReadNativeMessagesAsync、ReadNativeMomentsAsync、ReadNativeWalletNotificationsAsync
+- 原生分析直读: ReadNativeAnalysisDataAsync、ReadNativeContactsAsync、ReadNativeMessagesAsync、ReadNativeMomentsAsync、ReadNativeWalletNotificationsAsync、ReadNativeGroupActivityAsync（按群显示名精确匹配一个群，只统计当前成员在本机群消息里的 local_type=1 文本；options 阈值默认 3 条、近 3 个月、默认不含自己；返回 NeverSpokeMembers / LowActivityMembers / InactiveMembers；重名、找不到、分片失败或文本发送者无法解析看 State / Issues，不自动挑第一个群）、ReadNativeGroupActiveUsersAsync（群成员活跃用户榜：按群显示名，TopCount 与可选 [From,To) 窗口统计 local_type=1 文本并排名；默认不含自己、不含 0 条；同分同名次；返回 ActiveUsers / TopActiveUsers，支持 IncludeTiedAtBoundary、IncludeZeroCount；状态与问题码同上）
 - 通用查询: Query
 
 HTTP（路径前缀均为 /api/v1/clients/{clientId}）:
@@ -1376,7 +1380,7 @@ HTTP（路径前缀均为 /api/v1/clients/{clientId}）:
 - POST /messages/clone-voice
 - POST /moments/open|close|add|remove
 - 全部 GET/POST /database/** （23 个 Database 操作）
-- GET/POST /native-read/**（5 个原生分析直读操作，独立于中间表）
+- GET/POST /native-read/**（7 个原生分析直读操作，独立于中间表）
 - GET /pay/records、/pay/records/latest、/pay/records/{id}、/pay/receipts、/pay/receipts/summary、/pay/summary
 - GET /api/v1/stream/messages
 
